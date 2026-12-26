@@ -1,0 +1,43 @@
+%% title: Compute and Hardware Selection — PERF02
+%% description: Match compute models to workload behavior, collect resource and application metrics, right-size, scale dynamically, and use accelerators deliberately.
+%% category: WA Phase 2
+flowchart TB
+    classDef select fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef metric fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef scale fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef accel fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph FIT["Select Compute to Fit Workload Behavior"]
+        direction LR
+        PROFILE["Workload profile<br/>traffic · duration · state · burst"]:::select
+        MODELS["Compute model choice<br/>EC2 · containers · Lambda"]:::select
+        MIX["Mix models per component<br/>avoid one-size-fits-all"]:::select
+    end
+    subgraph OBSERVE["Metrics and Right-Sizing"]
+        direction LR
+        METRICS["Resource metrics<br/>CloudWatch CPU · network · disk"]:::metric
+        APP["Application and in-guest signals<br/>memory · queue depth · latency"]:::metric
+        SIZE["Right-sizing<br/>Compute Optimizer and reviews"]:::metric
+    end
+    subgraph ELASTIC["Dynamic Scaling"]
+        direction LR
+        POLICY["Scaling policy<br/>target tracking · predictive"]:::scale
+        TEST["Test scale-out and scale-in<br/>avoid lag and oscillation"]:::scale
+    end
+    subgraph HARDWARE["Specialized Accelerators"]
+        direction LR
+        ACCEL["GPU · Trainium · Inferentia<br/>parallel workloads only"]:::accel
+        IDLE["Scheduling and release<br/>keep busy · free when idle"]:::accel
+    end
+    PROFILE --> MODELS --> MIX
+    MODELS --> METRICS
+    APP --> SIZE
+    METRICS --> SIZE
+    SIZE --> POLICY --> TEST
+    TEST -.->|adjust sizing| MODELS
+    MIX --> ACCEL
+    ACCEL --> IDLE
+    IDLE -.-> SIZE
+    style FIT fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style OBSERVE fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style ELASTIC fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style HARDWARE fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

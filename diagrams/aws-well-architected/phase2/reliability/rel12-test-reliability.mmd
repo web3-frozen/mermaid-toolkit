@@ -1,0 +1,35 @@
+%% title: Test Reliability Continuously
+%% description: Use living playbooks and post-incident analysis, validate scaling targets, inject controlled faults, and rehearse game days.
+%% category: WA Phase 2
+flowchart TB
+    classDef learn fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef perf fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef chaos fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Learn["① 學習與應變"]
+        Playbook["Living investigation<br/>playbooks"]:::learn
+        Automate["Automate known<br/>playbook steps"]:::learn
+        Blameless["Blameless post-incident<br/>analysis"]:::learn
+        Action["Track corrective<br/>actions to closure"]:::learn
+        Feedback["Lessons feed back<br/>to design and runbooks"]:::learn
+    end
+    subgraph Performance["② 效能與擴展測試"]
+        Target["Measurable scaling<br/>and performance targets"]:::perf
+        ProdLike["Production-like<br/>test environment"]:::perf
+        Load["Peak spike and<br/>stress load tests"]:::perf
+        Regression["Repeat tests after<br/>workload changes"]:::perf
+        Verdict["Pass or fail<br/>against targets"]:::perf
+    end
+    subgraph Chaos["③ 混沌工程與演練"]
+        Steady["Define steady-state<br/>metrics"]:::chaos
+        Experiment["Controlled fault<br/>injection experiment"]:::chaos
+        Blast["Limit blast radius"]:::chaos
+        Stop["Stop conditions<br/>and abort switch"]:::chaos
+        GameDay["Regular game days<br/>and runbook rehearsal"]:::chaos
+    end
+    Playbook --> Automate
+    Blameless --> Action --> Feedback
+    Target --> Load --> Verdict --> Feedback
+    ProdLike --> Load
+    Regression --> Load
+    Steady --> Experiment --> Blast --> Stop --> Feedback
+    GameDay --> Feedback

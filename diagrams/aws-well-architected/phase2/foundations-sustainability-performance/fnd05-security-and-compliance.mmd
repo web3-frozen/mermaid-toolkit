@@ -1,0 +1,46 @@
+%% title: Security and Compliance Foundation — FND05
+%% description: Preventive compliance controls, emergency access, immutable audit logging, threat detection, remediation, investigation, and encryption standards.
+%% category: WA Phase 2
+flowchart TB
+    classDef prev fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef detect fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef respond fill:#ffebee,stroke:#b71c1c,color:#4a0d0d,stroke-width:2px
+    classDef forensics fill:#f3e5f5,stroke:#6a1b9a,color:#2a0a3d,stroke-width:2px
+    subgraph PREVENT["Preventive and Proactive Controls"]
+        direction LR
+        SHIFT["Shift-left compliance<br/>IaC checks · Config rules · hooks"]:::prev
+        EMERG["Emergency access<br/>independent and monitored"]:::prev
+        KMS["Encryption and key standards<br/>KMS · Secrets Manager · certificates"]:::prev
+    end
+    subgraph DETECT["Detective Logging and Detection"]
+        direction LR
+        TRAIL["Organization CloudTrail<br/>immutable audit log archive"]:::detect
+        LOGS["Standard log destinations<br/>S3 · CloudWatch · Security Lake"]:::detect
+        INVT["Auditable inventory<br/>AWS Config history"]:::detect
+        THREAT["GuardDuty and Security Hub<br/>organization-wide findings"]:::detect
+        VULN["Inspector<br/>vulnerability and patch state"]:::detect
+    end
+    subgraph RESPOND["Response and Remediation"]
+        direction LR
+        REMED["Automated remediation<br/>EventBridge · SSM Automation"]:::respond
+        WORKFLOW["Prioritized response workflow<br/>owned findings"]:::respond
+    end
+    subgraph INVEST["Investigation and Forensics"]
+        direction LR
+        TOOLING["Dedicated security tooling account<br/>SecOps workbench"]:::forensics
+        FORENSIC["Forensic account<br/>isolated evidence capture"]:::forensics
+    end
+    SHIFT --> TRAIL
+    EMERG -.-> TOOLING
+    KMS --> LOGS
+    TRAIL --> LOGS --> INVT
+    LOGS --> THREAT
+    VULN --> WORKFLOW
+    THREAT --> WORKFLOW
+    WORKFLOW --> REMED
+    THREAT -.-> TOOLING
+    TOOLING --> FORENSIC
+    style PREVENT fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style DETECT fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style RESPOND fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px
+    style INVEST fill:#faf1fc,stroke:#6a1b9a,stroke-width:1.5px

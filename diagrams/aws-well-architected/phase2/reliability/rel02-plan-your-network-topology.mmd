@@ -1,0 +1,35 @@
+%% title: Plan a Resilient Network Topology
+%% description: Design highly available public entry, redundant private connectivity, dynamic routing, and tested failover pathways.
+%% category: WA Phase 2
+flowchart TB
+    classDef edge fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef net fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef plan fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    subgraph Public["① 公開入口與 DNS"]
+        R53["Route 53<br/>health checks and failover"]:::edge
+        CF["CloudFront<br/>global edge cache"]:::edge
+        Shield["AWS Shield and WAF<br/>DDoS protection"]:::edge
+        ALB["ALB or API Gateway<br/>Multi-AZ endpoint"]:::edge
+    end
+    subgraph Private["② 私有網路冗餘"]
+        DX["Direct Connect<br/>two diverse connections"]:::net
+        VPN["Site-to-Site VPN<br/>backup path"]:::net
+        BGP["BGP dynamic routing<br/>healthy path selection"]:::net
+        TGW["Transit Gateway<br/>central routing hub"]:::net
+        VPC["Multi-AZ VPC<br/>and subnets"]:::net
+        Endpoint["PrivateLink or<br/>private endpoints"]:::net
+    end
+    subgraph Foundation["③ 尋址與驗證"]
+        IPAM["VPC IPAM<br/>CIDR planning"]:::plan
+        MultiRegion["Multi-Region<br/>address plan"]:::plan
+        DNSName["Services addressed<br/>by domain name"]:::plan
+        Provider["Diverse providers<br/>and physical routes"]:::plan
+        Test["Failover path testing<br/>and monitoring"]:::plan
+    end
+    R53 --> CF --> Shield --> ALB
+    ALB --> VPC
+    Provider --> DX --> BGP --> TGW --> VPC
+    VPN --> BGP
+    Endpoint --> VPC
+    MultiRegion --> IPAM --> VPC
+    DNSName --> R53 --> Test

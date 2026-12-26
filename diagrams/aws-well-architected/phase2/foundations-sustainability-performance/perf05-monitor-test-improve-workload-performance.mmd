@@ -1,0 +1,44 @@
+%% title: Monitor, Test, and Improve Workload Performance — PERF05
+%% description: Instrument performance-critical paths, test the whole workload against KPIs, automate low-risk remediation, adopt updates on evidence, and review metrics regularly.
+%% category: WA Phase 2
+flowchart TB
+    classDef observe fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef test fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef auto fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    classDef review fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    subgraph INSTRUMENT["Instrument Performance-Critical Paths"]
+        direction LR
+        CRIT["Critical path tracing<br/>metrics · logs · traces correlated"]:::observe
+        LOOK["CloudWatch and X-Ray<br/>customer-facing latency"]:::observe
+    end
+    subgraph TESTING["Test Against Defined KPIs"]
+        direction LR
+        LOAD["Load and stress tests<br/>normal · peak · beyond peak"]:::test
+        SYNTH["Synthetic canaries<br/>compare with previous baseline"]:::test
+    end
+    subgraph REMEDIATE["Automate Guarded Remediation"]
+        direction LR
+        TRIAGE["Alert classification<br/>agent-assisted evidence"]:::auto
+        AUTOFIX["Deterministic automation<br/>low-risk with approval and rollback"]:::auto
+        OWNER["Owner validates high-impact changes"]:::auto
+    end
+    subgraph IMPROVE["Update and Periodic Review"]
+        direction LR
+        LIFECYCLE["Lifecycle and provider notices<br/>owned triage path"]:::review
+        UPDATE["Adopt updates after testing<br/>and performance evidence"]:::review
+        REVIEW["Regular review of metrics<br/>alarms · SLOs · baselines"]:::review
+    end
+    CRIT --> LOOK
+    LOOK --> TRIAGE
+    LOAD --> SYNTH
+    SYNTH --> TRIAGE
+    TRIAGE --> AUTOFIX
+    TRIAGE --> OWNER
+    AUTOFIX --> REVIEW
+    LIFECYCLE --> UPDATE
+    UPDATE --> REVIEW
+    REVIEW -.->|refine thresholds| INSTRUMENT
+    style INSTRUMENT fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style TESTING fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style REMEDIATE fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px
+    style IMPROVE fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px

@@ -1,0 +1,42 @@
+%% title: Resource and Inventory Management Foundation — FND04
+%% description: Continuous organization-wide inventory, shared vetted patterns, patching and quotas, plus centralized backup, replication, and resilience testing.
+%% category: WA Phase 2
+flowchart TB
+    classDef inv fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef ops fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef resilience fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef prove fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph INVENTORY["Attribution and Organization Inventory"]
+        direction LR
+        TAGS["Tag policies<br/>standardized attribution tags"]:::inv
+        INV["Resource Explorer and AWS Config<br/>continuous org-wide inventory"]:::inv
+        DEP["Service Catalog AppRegistry<br/>ownership and dependencies"]:::inv
+    end
+    subgraph SHARED["Shared Patterns and Operating Envelope"]
+        direction LR
+        CAT["Curated shared patterns<br/>versioned and security-vetted"]:::ops
+        PATCH["Patch Manager and Inspector<br/>patching baseline"]:::ops
+        QUOTA["Service Quotas<br/>headroom monitoring and requests"]:::ops
+    end
+    subgraph BACKUP["Centralized Backup and Cross-Region Resilience"]
+        direction LR
+        BACKUP["AWS Backup<br/>central vault and policies"]:::resilience
+        REPL["Cross-Region replication<br/>and failover patterns"]:::resilience
+    end
+    subgraph VALIDATE["Resilience Validation"]
+        direction LR
+        FIS["Fault injection experiments<br/>AWS FIS"]:::prove
+        DRILL["Restore and failover drills<br/>findings feed patterns"]:::prove
+    end
+    TAGS --> INV --> DEP
+    CAT --> PATCH
+    PATCH --> QUOTA
+    BACKUP --> REPL
+    REPL --> FIS --> DRILL
+    DRILL -.->|improve| CAT
+    DRILL -.->|improve| BACKUP
+    INV -.->|informs| QUOTA
+    style INVENTORY fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style SHARED fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style BACKUP fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style VALIDATE fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

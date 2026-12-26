@@ -1,0 +1,35 @@
+%% title: OPS05 — Establish Workload Supportability for Production
+%% description: Version-controlled runbooks and playbooks, support plans, operational readiness review, and controlled go-live.
+%% category: WA Phase 2
+flowchart TB
+    classDef docs fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef support fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef ready fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef live fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Docs["① Runbooks & Playbooks"]
+        Runbook["Version-controlled runbooks<br/>routine & high-stakes procedures"]:::docs
+        Playbook["Tested playbooks<br/>symptoms to likely cause"]:::docs
+        Permissions["Required tools & permissions<br/>documented per runbook"]:::docs
+        Test["Game days / dry runs"]:::docs
+    end
+    subgraph Support["② Support Plans"]
+        Owner["Owners & on-call rota"]:::support
+        Escalation["Escalation path + severity"]:::support
+        SLAPlan["Support plan<br/>response targets · comms"]:::support
+        Tooling["Access to logs · dashboards · tools"]:::support
+    end
+    subgraph Readiness["③ Operational Readiness"]
+        Checklist["Readiness checklist<br/>manual or automated"]:::ready
+        Review["Architecture & ops review"]:::ready
+        Risk["Open risks + mitigation plans"]:::ready
+    end
+    subgraph GoLive["④ Go-Live & Change"]
+        Approve["Go/no-go decision"]:::live
+        Change["Change management flow"]:::live
+        Comms["Stakeholder communication plan"]:::live
+        Verify["Post-launch verification"]:::live
+    end
+    Permissions --> Runbook; Runbook --> Test; Playbook --> Test; Test --> Checklist
+    Owner --> Escalation --> SLAPlan; Tooling --> SLAPlan; SLAPlan --> Review
+    Checklist --> Review --> Risk --> Approve --> Change --> Verify
+    Approve --> Comms; Verify -.-> Runbook; Verify -.-> Playbook

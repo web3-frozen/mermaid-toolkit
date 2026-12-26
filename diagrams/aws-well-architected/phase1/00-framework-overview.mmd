@@ -1,0 +1,68 @@
+%% title: AWS Well-Architected Framework — Overview
+%% description: How the AWS Well-Architected Framework, Cloud Foundations, six pillars, lenses, reviews, and mechanisms fit together.
+%% category: WA Phase 1
+flowchart TB
+    classDef foundation fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef pillar fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef review fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef mechanism fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef lens fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+
+    subgraph Foundations["① Cloud Foundations (Organization-wide)"]
+        direction LR
+        F1["Multi-account environment"]:::foundation
+        F2["Identity & access management"]:::foundation
+        F3["Central observability"]:::foundation
+        F4["Resource & inventory mgmt"]:::foundation
+        F5["Security & compliance"]:::foundation
+        F6["Cloud financial management"]:::foundation
+        F7["Networking & connectivity"]:::foundation
+    end
+
+    subgraph Pillars["② Workload Pillars (Design lens)"]
+        direction LR
+        OPS["Operational Excellence"]:::pillar
+        SEC["Security"]:::pillar
+        REL["Reliability"]:::pillar
+        PERF["Performance Efficiency"]:::pillar
+        COST["Cost Optimization"]:::pillar
+        SUS["Sustainability"]:::pillar
+    end
+
+    subgraph Lenses["③ Well-Architected Lenses"]
+        direction LR
+        L1["Serverless / SaaS / Container"]:::lens
+        L2["Analytics / ML / GenAI / IoT"]:::lens
+        L3["FSI / Healthcare / Government / SAP"]:::lens
+        L4["DevOps / Migration / M&A / Mobility"]:::lens
+    end
+
+    subgraph Review["④ Review & Prioritisation"]
+        direction LR
+        WAT["Well-Architected Tool<br/>review questions & risks"]:::review
+        ADR["Architecture Decision Records"]:::review
+        Roadmap["Improvement plan<br/>risk prioritisation"]:::review
+    end
+
+    subgraph Mechanisms["⑤ Mechanisms in the Delivery Loop"]
+        direction LR
+        IaC["IaC & policy as code<br/>SCPs/RCPs/Config/CI gates"]:::mechanism
+        Auto["Automated checks<br/>fitness functions & drift detection"]:::mechanism
+        Feedback["Operations feedback<br/>KPIs, incidents, post-incident reviews"]:::mechanism
+        Evolve["Evolutionary architecture<br/>small reversible changes"]:::mechanism
+    end
+
+    Workload["Workload / Solution Architecture"]:::pillar
+    Foundations --> Workload
+    Lenses --> Workload
+    Workload --> WAT
+    WAT --> ADR --> Roadmap
+    Roadmap --> IaC --> Auto --> Workload
+    Workload --> Feedback --> Evolve --> Workload
+    Pillars --> WAT
+
+    style Foundations fill:#effbfd,stroke:#00838f,stroke-width:1.5px
+    style Pillars fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Lenses fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Review fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Mechanisms fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px

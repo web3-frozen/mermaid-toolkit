@@ -1,0 +1,70 @@
+%% title: Lens Reference Architecture — Cloud Migration
+%% description: Migration lens reference architecture covering portfolio discovery, landing zone, migration factory waves, data/server/application migration, validation, cutover, and decommission.
+%% category: WA Phase 3
+flowchart TB
+    classDef discover fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef foundation fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef migrate fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef target fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef validate fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+
+    subgraph Discover["① Discover & Assess"]
+        direction LR
+        Inventory["Migration Hub / Discovery<br/>application & dependency map"]:::discover
+        Assess["Assessment & business case<br/>7 Rs · TCO · risk"]:::discover
+        Prioritize["Wave planning<br/>dependencies & criticality"]:::discover
+        Baseline["Baseline metrics & compliance<br/>current-state architecture"]:::discover
+    end
+
+    subgraph Foundation["② Foundation & Connectivity"]
+        direction LR
+        Landing["Landing zone<br/>OU · identity · guardrails"]:::foundation
+        Network["Hybrid connectivity<br/>DX / VPN · TGW · DNS"]:::foundation
+        Security["Security baseline<br/>logging · KMS · policy"]:::foundation
+        MigrationTooling["Migration tooling account<br/>MGN · DMS · DataSync"]:::foundation
+    end
+
+    subgraph Migrate["③ Migration Factory (Waves)"]
+        direction LR
+        DataMig["Database & file migration<br/>AWS SCT · DMS · DataSync<br/>Snow family"]:::migrate
+        ServerMig["Server rehost/replatform<br/>AWS MGN → EC2 / containers"]:::migrate
+        AppMig["Application refactor<br/>EKS / ECS / Lambda · event-driven"]:::migrate
+        Batch["Wave execution<br/>runbooks · cutover rehearsal"]:::migrate
+    end
+
+    subgraph Target["④ Target Architecture"]
+        direction LR
+        Compute["EC2 / EKS / ECS / Lambda<br/>multi-AZ"]:::target
+        Data["Aurora / DynamoDB / S3<br/>managed data services"]:::target
+        Integrate["API Gateway / EventBridge<br/>integration layer"]:::target
+        Observability["CloudWatch / Config / SIEM<br/>operations baseline"]:::target
+    end
+
+    subgraph Validate["⑤ Validate, Cut Over & Decommission"]
+        direction LR
+        Test["Functional/performance test<br/>parallel run"]:::validate
+        Cutover["Cutover & rollback runbook<br/>DNS / traffic shifting"]:::validate
+        Hypercare["Hypercare & optimization<br/>FinOps / rightsizing"]:::validate
+        Retire["Legacy decommission<br/>data archive & license exit"]:::validate
+    end
+
+    Inventory --> Assess --> Prioritize
+    Baseline --> Assess
+    Prioritize --> Foundation
+    Landing --> Migrate
+    Network --> Migrate
+    Security --> Migrate
+    MigrationTooling --> Migrate
+    DataMig --> Target
+    ServerMig --> Target
+    AppMig --> Target
+    Batch --> Validate
+    Target --> Test --> Cutover --> Hypercare --> Retire
+    Hypercare -.->|lessons learned| Prioritize
+    Security -.-> Validate
+
+    style Discover fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Foundation fill:#effbfd,stroke:#00838f,stroke-width:1.5px
+    style Migrate fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Target fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Validate fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px

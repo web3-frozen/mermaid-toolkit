@@ -1,0 +1,36 @@
+%% title: Application Security
+%% description: Team security ownership, enforced secure coding and review, automated testing across the lifecycle, a controlled software supply chain, and non-bypassable programmatic deployment pipelines.
+%% category: WA Phase 2
+flowchart TB
+    classDef people fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef test fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef deploy fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph People["① Ownership, Standards & Review"]
+        Own["Team Security Ownership<br/>training · authority · escalation"]:::people
+        Guide["Secure Coding Guidelines<br/>stack-tailored"]:::people
+        Review["Peer Code Review<br/>common defect classes"]:::people
+    end
+    subgraph Testing["② Automated & Manual Testing"]
+        SAST["Automated Security Testing<br/>SAST · SCA · secrets · IaC"]:::test
+        DAST["DAST & API Testing<br/>in pipeline"]:::test
+        Pen["Regular Penetration Testing<br/>logic & novel flaws"]:::test
+        Track["Findings Tracked<br/>remediate before release"]:::test
+    end
+    subgraph Supply["③ Supply Chain, Deployment & Pipelines"]
+        Repo["Central Package Repository<br/>CodeArtifact · scan · cache"]:::deploy
+        SBOM["SBOM & Approved Dependencies<br/>pinned versions"]:::deploy
+        DepReview["Dependency Risk Review<br/>block high-risk packages"]:::deploy
+        Sign["Signed Artifacts<br/>provenance verification"]:::deploy
+        CI["CI/CD Pipeline<br/>programmatic deployment"]:::deploy
+        Promote["One Artifact Promoted<br/>unchanged across environments"]:::deploy
+        Access["No Persistent Prod Access<br/>least-privilege pipeline"]:::deploy
+        Assess["Pipeline Security Assessment<br/>controls cannot be bypassed"]:::deploy
+    end
+    Own --> Guide --> Review
+    Guide --> SAST
+    Review -.->|enforce standards| Guide
+    SAST & DAST & Pen --> Track
+    Repo -->|scan & approve| SBOM --> DepReview --> Sign --> CI --> Promote
+    Track -->|remediate before release| CI
+    Access & Assess --> CI
+    Assess -.->|reassess| Access

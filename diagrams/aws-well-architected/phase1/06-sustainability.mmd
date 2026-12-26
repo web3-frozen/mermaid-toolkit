@@ -1,0 +1,66 @@
+%% title: Pillar Reference Architecture — Sustainability
+%% description: Sustainability reference architecture covering region selection, demand shaping, efficient architecture, data lifecycle, and measurement.
+%% category: WA Phase 1
+flowchart TB
+    classDef region fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef shape fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef efficient fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef data fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef measure fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+
+    subgraph Region["① Region & Zone Selection"]
+        direction LR
+        LowCarbon["Low-carbon region<br/>renewable energy mix"]:::region
+        Proximity["Proximity to users & data<br/>latency + data residency"]:::region
+        Consolidation["Resource consolidation<br/>avoid stranded capacity"]:::region
+    end
+
+    subgraph Shape["② Demand Shaping"]
+        direction LR
+        Async["Async / queue-based<br/>smooth peaks"]:::shape
+        Cache["Caching & CDN<br/>avoid recompute"]:::shape
+        Schedule["Flexible scheduling<br/>time-shift batch jobs"]:::shape
+        UserBehavior["User behavior optimization<br/>defaults, low-footprint options"]:::shape
+    end
+
+    subgraph Efficient["③ Efficient Architecture"]
+        direction LR
+        Graviton["Graviton / efficient instances<br/>right-sized"]:::efficient
+        Managed["Managed & serverless services<br/>higher utilization"]:::efficient
+        MultiTenant["Multi-tenancy<br/>avoid per-user idle copies"]:::efficient
+        RegionHA["Minimal HA footprint<br/>match redundancy to need"]:::efficient
+    end
+
+    subgraph DataLife["④ Data & Processing Efficiency"]
+        direction LR
+        Lifecycle["S3 lifecycle & tiering<br/>delete obsolete data"]:::data
+        Compress["Compression / dedupe / format efficiency"]:::data
+        Process["Right-size processing<br/>batch · streaming · filters"]:::data
+        Logs["Log/metrics retention policy"]:::data
+    end
+
+    subgraph Measure["⑤ Measure & Continuous Improvement"]
+        direction LR
+        Footprint["Carbon Footprint Tool / usage"]:::measure
+        KPI["Sustainability KPIs<br/>per request carbon"]:::measure
+        Review["Review & optimize with FinOps"]:::measure
+    end
+
+    LowCarbon --> Proximity --> Consolidation
+    Consolidation --> Shape
+    Async --> Cache --> Schedule --> UserBehavior
+    Materials["Workload demand"] --> Shape
+    Shape --> Efficient
+    Graviton --> Managed --> MultiTenant --> RegionHA
+    Efficient --> DataLife
+    Lifecycle --> Compress --> Process --> Logs
+    DataLife --> Measure
+    Footprint --> KPI --> Review --> Efficient
+    Review -.-> Shape
+    Review -.-> Region
+
+    style Region fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Shape fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Efficient fill:#effbfd,stroke:#00838f,stroke-width:1.5px
+    style DataLife fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Measure fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px

@@ -1,0 +1,36 @@
+%% title: OPS04 — Mitigate Deployment Risks
+%% description: Safe deployment strategies with health gates, automated rollback, and tested handling of external dependencies.
+%% category: WA Phase 2
+flowchart TB
+    classDef pre fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef strat fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef guard fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef learn fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Pre["① Pre-Deployment Safety"]
+        Config["Environment parity<br/>staging mirrors production"]:::pre
+        Tests["Automated tests in pipeline<br/>unit · integration · smoke"]:::pre
+        DepTest["External dependency rollout tests<br/>contract · versioned APIs"]:::pre
+        Artifact["Immutable versioned artifact"]:::pre
+    end
+    subgraph Strategy["② Safe Deployment Strategies"]
+        TrafficShift["Progressive traffic shifting<br/>weighted routing"]:::strat
+        Canary["Canary release<br/>small traffic slice + bake time"]:::strat
+        BlueGreen["Blue/green<br/>switch with instant fallback"]:::strat
+        FeatureFlag["Feature flags<br/>decouple deploy from release"]:::strat
+    end
+    subgraph Guard["③ Health Gates & Rollback"]
+        Monitor["Health & business metrics<br/>CloudWatch alarms"]:::guard
+        Gate["Automated quality gate<br/>error rate · latency · SLO"]:::guard
+        Rollback["Deterministic rollback<br/>previous known-good version"]:::guard
+    end
+    subgraph Learn["④ Feedback & Recovery"]
+        PostDeploy["Post-deploy verification"]:::learn
+        Incident["Halt rollout on failure"]:::learn
+        Metrics["Deployment metrics<br/>change failure rate · MTTR"]:::learn
+        Improve["Update strategy from findings"]:::learn
+    end
+    Config --> Tests; Tests --> Artifact; DepTest --> Artifact; Artifact --> TrafficShift --> Canary
+    Artifact --> BlueGreen; Artifact --> FeatureFlag
+    Canary --> Monitor; BlueGreen --> Monitor; FeatureFlag --> Monitor
+    Monitor --> Gate; Gate -->|unhealthy| Rollback; Gate -->|healthy| PostDeploy
+    Rollback --> Incident; PostDeploy --> Metrics --> Improve; Incident --> Improve; Improve -.-> Tests

@@ -1,0 +1,38 @@
+%% title: Monitor Workload Resources End to End
+%% description: Generate telemetry at every tier, aggregate and alarm on it in real time, automate responses, and trace requests end to end.
+%% category: WA Phase 2
+flowchart TB
+    classDef gen fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef proc fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef review fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Generate["① 產生遙測"]
+        App["Application metrics<br/>and business outcomes"]:::gen
+        OTel["OpenTelemetry SDK<br/>and CloudWatch agent"]:::gen
+        Trace["X-Ray or ADOT<br/>end-to-end tracing"]:::gen
+        Logs["CloudWatch Logs<br/>VPC Flow Logs CloudTrail"]:::gen
+        Canary["Synthetic canaries<br/>external probes"]:::gen
+    end
+    subgraph Process["② 彙整與即時處理"]
+        Metrics["CloudWatch metrics<br/>with dimensions"]:::proc
+        Alarm["Alarm thresholds<br/>on critical signals"]:::proc
+        Event["EventBridge<br/>alarm routing"]:::proc
+        SNS["SNS notifications<br/>to responders"]:::proc
+        Auto["Lambda or SSM<br/>automated remediation"]:::proc
+    end
+    subgraph Analyze["③ 儲存與回顧"]
+        Store["S3 and CloudWatch Logs<br/>central retention"]:::review
+        Insights["Logs Insights or Athena<br/>trend analysis"]:::review
+        Dashboard["Dashboards and SLOs<br/>business and technical"]:::review
+        Review["Periodic monitoring<br/>scope review"]:::review
+        Retention["Retention and<br/>cost policy"]:::review
+    end
+    App --> OTel --> Metrics
+    Trace --> Metrics
+    Canary --> Alarm
+    Metrics --> Alarm --> Event
+    Event --> SNS
+    Event --> Auto
+    Logs --> Store --> Insights --> Review
+    Store --> Retention
+    Dashboard --> Review
+    Review --> Metrics

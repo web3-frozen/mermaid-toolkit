@@ -1,0 +1,36 @@
+%% title: COST01 — Practice Cloud Financial Management
+%% description: Shared finance-engineering governance, budgets and forecasts, efficiency targets, and lifecycle tracking.
+%% category: WA Phase 2
+flowchart TB
+    classDef gov fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef plan fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef target fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef cycle fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    subgraph Govern["① Governance & Shared Ownership"]
+        Team["Finance · engineering · business"]:::gov
+        Vocab["Shared vocabulary<br/>single source of cost metrics"]:::gov
+        Tools["Cost Explorer · CUR · Budgets<br/>single source of cost data"]:::gov; Cadence["Regular review cadence"]:::gov
+    end
+    subgraph Plan["② Budgets & Forecasts"]
+        Forecast["Forecast usage trends<br/>+ business demand events"]:::plan
+        Budget["Budgets with thresholds<br/>AWS Budgets alerts"]:::plan
+        Owner["Budget owner per workload"]:::plan
+        Variance["Forecast vs actual variance review"]:::plan
+    end
+    subgraph Targets["③ Goals & Targets"]
+        KPI["Cost per unit of business outcome"]:::target
+        Goal["Measurable time-bound targets"]:::target
+        OwnerTarget["Named owner per target"]:::target
+        Track["Track efficiency vs absolute spend"]:::target
+    end
+    subgraph Lifecycle["④ Lifecycle & Currency"]
+        LifecycleTrack["Track resources through project lifecycle"]:::cycle
+        Retire["Retire resources at project end"]:::cycle
+        Releases["Review new services<br/>and price reductions"]:::cycle
+        Reassess["Reassess plan each cycle"]:::cycle
+    end
+    Team --> Vocab --> Tools --> Cadence
+    Cadence --> Forecast; Forecast --> Budget --> Owner --> Variance
+    Cadence --> KPI; KPI --> Goal --> OwnerTarget; Goal --> Track
+    Team --> KPI; Budget --> LifecycleTrack --> Retire --> Reassess
+    LifecycleTrack --> Releases; Releases --> Reassess; Reassess -.-> Forecast; Variance -.-> Cadence

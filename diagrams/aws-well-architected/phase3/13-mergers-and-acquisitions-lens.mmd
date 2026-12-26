@@ -1,0 +1,55 @@
+%% title: Lens Reference Architecture — Mergers and Acquisitions
+%% description: Mergers and Acquisitions lens reference architecture covering Day 1 discovery, identity/network integration, security baseline, data/application integration, operating model, and separation readiness.
+%% category: WA Phase 3
+flowchart TB
+    classDef day1 fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef integrate fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef data fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef govern fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+
+    subgraph Day1["① Day 1 Discovery & Triage"]
+        direction LR
+        Inventory["Cloud & on-prem inventory<br/>accounts · apps · data"]:::day1
+        Risk["Dependency & risk assessment<br/>security · compliance · contracts"]:::day1
+        Baseline["Target operating model<br/>OU / account / tag strategy"]:::day1
+        QuickWins["Quick wins & no-regret moves<br/>MFA · logging · guardrails"]:::day1
+    end
+
+    subgraph Integrate["② Identity, Network & Security Integration"]
+        direction LR
+        Identity["Identity federation<br/>IdP trust · SSO · SCIM"]:::integrate
+        Network["Network merger<br/>TGW · VPC peering · DX<br/>DNS namespace integration"]:::integrate
+        Security["Security baseline<br/>Control Tower · GuardDuty · Security Hub<br/>SCP/RCP + Config"]:::integrate
+        Landing["Landing zone alignment<br/>OU consolidation · account vending"]:::integrate
+    end
+
+    subgraph Data["③ Data & Application Integration"]
+        direction LR
+        DataMig["Data migration/consolidation<br/>DMS · DataSync · S3"]:::data
+        Integration["API / event integration<br/>EventBridge · API Gateway · MQ"]:::data
+        IdentitySync["Master data & identity sync<br/>CDC · reconciliation"]:::data
+        AppRationalize["Application rationalization<br/>retain · migrate · retire"]:::data
+    end
+
+    subgraph Govern["④ Governance, Synergy & Separation"]
+        direction LR
+        FinOps["Cost & contract consolidation<br/>tagging · CUR · licensing"]:::govern
+        Compliance["Compliance & audit<br/>evidence · DLP · retention"]:::govern
+        Synergy["Synergy tracking<br/>cost / revenue / risk KPIs"]:::govern
+        CarveOut["Divestiture readiness<br/>data separation · account boundaries"]:::govern
+    end
+
+    Inventory --> Risk --> QuickWins
+    Baseline --> Landing
+    QuickWins --> Integrate
+    Risk --> Integrate
+    Integrate --> Data
+    Data --> Govern
+    Govern --> Synergy
+    Govern --> CarveOut
+    IdentitySync --> FinOps
+
+    style Day1 fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Integrate fill:#effbfd,stroke:#00838f,stroke-width:1.5px
+    style Data fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Govern fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px

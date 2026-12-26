@@ -1,0 +1,54 @@
+%% title: Lens Reference Architecture — Container Build
+%% description: Container build lens reference architecture covering secure build pipeline, minimal base images, scanning/signing, registry, admission control, and runtime deployment.
+%% category: WA Phase 3
+flowchart TB
+    classDef source fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef build fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef supply fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef runtime fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+
+    subgraph Source["① Source & Build Definition"]
+        direction LR
+        Repo["Git repository<br/>Dockerfile + app code"]:::source
+        Base["Approved base images<br/>minimal / distroless / UBI"]:::source
+        BuildCfg["Multi-stage builds<br/>non-root · pinned digests"]:::source
+    end
+
+    subgraph Pipeline["② Secure Build Pipeline"]
+        direction LR
+        CI["CI runner / CodeBuild<br/>isolated build"]:::build
+        Test["Unit test · SAST · secret scan"]:::build
+        SBOM["SBOM generation<br/>dependency inventory"]:::build
+        Scan["Image scan / Trivy / Inspector<br/>fail on critical"]:::build
+    end
+
+    subgraph Supply["③ Supply Chain & Registry"]
+        direction LR
+        Sign["Image signing / attestation<br/>cosign · SLSA"]:::supply
+        ECR["Amazon ECR<br/>immutable tags + digest"]:::supply
+        Replication["Cross-region replication<br/>pull-through cache"]:::supply
+        Policy["Admission control<br/>Kyverno / OPA / ECR enhanced scan"]:::supply
+    end
+
+    subgraph Runtime["④ Runtime & Lifecycle"]
+        direction LR
+        EKS["EKS / ECS / Fargate<br/>digest-pinned deployment"]:::runtime
+        NonRoot["read-only rootfs<br/>drop caps · seccomp"]:::runtime
+        RuntimeScan["Runtime vulnerability<br/>& drift detection"]:::runtime
+        Patch["Rebuild & patch cadence<br/>base image updates"]:::runtime
+    end
+
+    Repo --> CI
+    Base --> CI
+    BuildCfg --> CI
+    CI --> Test --> SBOM --> Scan
+    Scan --> Sign --> ECR --> Replication
+    ECR --> Policy --> EKS
+    NonRoot --> EKS
+    EKS --> RuntimeScan --> Patch --> Base
+    Patch -.-> CI
+
+    style Source fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Pipeline fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Supply fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Runtime fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px

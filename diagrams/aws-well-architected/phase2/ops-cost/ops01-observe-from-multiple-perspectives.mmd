@@ -1,0 +1,35 @@
+%% title: OPS01 — Observe from Multiple Perspectives
+%% description: Telemetry across application, user experience, and dependency perspectives aligned to KPIs and SLOs.
+%% category: WA Phase 2
+flowchart TB
+    classDef biz fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef app fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef obs fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef act fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Biz["① 業務成果與目標"]
+        KPI["Business KPIs<br/>orders per minute · conversion"]:::biz
+        SLO["SLO + Error Budget<br/>RED: rate errors duration"]:::biz
+    end
+    subgraph App["② Application Perspective"]
+        AppTel["App telemetry<br/>OpenTelemetry SDK · ADOT"]:::app
+        Logs["Structured logs<br/>JSON + trace IDs"]:::app
+        Traces["Distributed traces<br/>CloudWatch APM · X-Ray"]:::app
+        Metrics["Custom metrics + EMF<br/>CloudWatch metrics"]:::app
+    end
+    subgraph Obs["③ User Experience & Dependency Perspectives"]
+        RUM["CloudWatch RUM<br/>real user sessions"]:::obs
+        Synth["CloudWatch Synthetics<br/>canary user journeys"]:::obs
+        DepDB["Database & cache<br/>latency · pool saturation"]:::obs
+        DepAPI["Third-party APIs<br/>SLA · timeouts · errors"]:::obs
+        Queue["Queues & streams<br/>age · depth · DLQ"]:::obs; AppSignals["CloudWatch Application Signals<br/>service map · dependency RED"]:::obs
+    end
+    subgraph Act["④ Insights & Feedback Loop"]
+        Dash["Dashboards + SLO burn alarms"]:::act
+        Action["Runbooks · auto remediation"]:::act
+        Loop["Refine KPIs and telemetry"]:::act
+    end
+    KPI --> SLO; SLO --> AppTel; SLO --> RUM; SLO --> Synth; SLO --> DepDB
+    AppTel --> Logs; AppTel --> Traces; AppTel --> Metrics
+    Traces --> AppSignals; DepDB --> AppSignals; DepAPI --> AppSignals; Queue --> AppSignals
+    RUM --> Dash; Synth --> Dash; Metrics --> Dash; Logs --> Dash; AppSignals --> Dash
+    Dash --> Action --> Loop; Loop -.-> KPI

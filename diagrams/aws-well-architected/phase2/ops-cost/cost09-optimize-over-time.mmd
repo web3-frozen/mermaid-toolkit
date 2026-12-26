@@ -1,0 +1,36 @@
+%% title: COST09 — Optimize Over Time
+%% description: Spend-weighted review cadence, total cost of ownership assessment, deliberate modernization, and tracked savings.
+%% category: WA Phase 2
+flowchart TB
+    classDef sched fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef assess fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef modern fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef adopt fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Schedule["① Spend-Based Review Cadence"]
+        Classify["Classify workloads by share of spend<br/>and business importance"]:::sched
+        Owner["Named review owner"]:::sched
+        Deep["Deep review quarterly or biannual<br/>workloads over ~10 percent of cost"]:::sched
+        Annual["Annual review<br/>lower-impact workloads"]:::sched
+    end
+    subgraph Assess["② Assess Total Cost"]
+        TCO["Total cost of ownership<br/>operational · maintenance · licensing"]:::assess
+        Metrics["Usage & cost trends"]:::assess
+        Architecture["Architecture & usage review"]:::assess
+        Findings["AWS Cost Optimization Hub<br/>Trusted Advisor · Compute Optimizer"]:::assess
+        Opportunities["Optimization candidates"]:::assess
+    end
+    subgraph Modernize["③ Modernize Deliberately"]
+        New["Evaluate new services<br/>features and pricing models"]:::modern
+        Migrate["Migration cost vs compounding<br/>cost of aging components"]:::modern
+        Risk["Modernization risk assessment"]:::modern
+        Pilot["Pilot & measure results"]:::modern
+    end
+    subgraph Adopt["④ Adopt & Track"]
+        Implement["Implement validated changes"]:::adopt
+        Realize["Realize savings<br/>track and report"]:::adopt
+        Share["Share savings with stakeholders"]:::adopt
+    end
+    Classify --> Owner; Owner --> Deep; Owner --> Annual
+    Deep --> TCO; Annual --> TCO; TCO --> Metrics --> Architecture --> Findings --> Opportunities
+    Opportunities --> New; Opportunities --> Migrate; New --> Risk; Migrate --> Risk
+    Risk --> Pilot --> Implement --> Realize --> Share; Share -.-> Classify

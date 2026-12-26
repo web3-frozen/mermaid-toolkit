@@ -1,0 +1,37 @@
+%% title: Measure and Monitor Sustainability — SUS01
+%% description: Define resource usage efficiency per business unit, combine it with carbon emissions data, and choose Regions with sustainability goals in mind.
+%% category: WA Phase 2
+flowchart TB
+    classDef rue fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef carbon fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef region fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    classDef view fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    subgraph RUE["Resource Usage Efficiency"]
+        direction LR
+        CONSUME["Core resource consumption<br/>compute · storage · network"]:::rue
+        UNIT["Stable business metric<br/>active customers · requests"]:::rue
+        RATIO["Resource usage efficiency<br/>consumption per business unit"]:::rue
+        BASE["Baseline and improvement targets<br/>comparable across releases"]:::rue
+    end
+    subgraph CARBON["Emissions and Region Data"]
+        direction LR
+        CONSOLE["AWS Sustainability console<br/>Scope 1 · 2 · 3 emissions"]:::carbon
+        EXPORT["Carbon emissions data exports<br/>CUR and API"]:::carbon
+        REGION["Region selection<br/>carbon intensity · latency · cost · compliance"]:::region
+    end
+    subgraph VIEW["Unified Sustainability View"]
+        direction LR
+        DASH["Combined RUE and emissions dashboard<br/>same business normalization"]:::view
+        DECIDE["Operational decisions<br/>efficiency gains vs demand changes"]:::view
+    end
+    CONSUME --> RATIO
+    UNIT --> RATIO
+    RATIO --> BASE
+    BASE --> DASH
+    CONSOLE --> EXPORT --> DASH
+    REGION --> DASH
+    DASH --> DECIDE
+    DECIDE -.->|re-baseline| BASE
+    style RUE fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style CARBON fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style VIEW fill:#f3f4fb,stroke:#283593,stroke-width:1.5px

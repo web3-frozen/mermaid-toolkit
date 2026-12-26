@@ -1,0 +1,42 @@
+%% title: Data Management for Performance — PERF03
+%% description: Match each dataset to a purpose-built store, tune configuration, measure store-level metrics against a baseline, optimize queries, and cache reads.
+%% category: WA Phase 2
+flowchart TB
+    classDef select fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef config fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef query fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef cache fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph SHAPE["Data Shape and Store Selection"]
+        direction LR
+        ACCESS["Access pattern analysis<br/>type · random or sequential · latency"]:::select
+        PURPOSE["Purpose-built store<br/>RDS · DynamoDB · S3 · OpenSearch · Redshift"]:::select
+    end
+    subgraph TUNE["Configuration and Baseline"]
+        direction LR
+        CONFIG["Store configuration<br/>read replicas · partitioning · pooling"]:::config
+        BENCH["Representative load test<br/>before production traffic"]:::config
+        METRIC["Store-level metrics<br/>locks · slow queries · hot partitions"]:::config
+        BASELINE["Known performance baseline<br/>resource plus access metrics"]:::config
+    end
+    subgraph QUERY["Query and Data Layout Optimization"]
+        direction LR
+        PLAN["Indexes and query plans<br/>partition pruning · statistics"]:::query
+        MAINT["Maintenance<br/>statistics and table hygiene"]:::query
+    end
+    subgraph CACHING["Read Acceleration and Caching"]
+        direction LR
+        CACHE["Cache close to readers<br/>ElastiCache · CloudFront · DAX"]:::cache
+        INVALID["Freshness and invalidation<br/>balance load vs staleness"]:::cache
+    end
+    ACCESS --> PURPOSE --> CONFIG
+    CONFIG --> BENCH --> BASELINE
+    METRIC --> BASELINE
+    BASELINE --> PLAN
+    PLAN --> MAINT
+    PURPOSE --> CACHE
+    CACHE --> INVALID
+    MAINT -.->|tune| CONFIG
+    style SHAPE fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style TUNE fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style QUERY fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style CACHING fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

@@ -1,0 +1,37 @@
+%% title: Data Classification
+%% description: A central classification scheme, sensitivity-sized protection and isolation, automated discovery and labeling, and classification-aligned lifecycle and provenance management.
+%% category: WA Phase 2
+flowchart TB
+    classDef scheme fill:#e0f2f1,stroke:#00695c,color:#00352f,stroke-width:2px
+    classDef ctrl fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef life fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    subgraph Scheme["① Scheme & Data Inventory"]
+        Levels["Classification Levels<br/>handling rules"]:::scheme
+        Catalog["Data Catalog & Inventory<br/>owner · location · obligations"]:::scheme
+        Map["Workload Mapping<br/>fit & report gaps"]:::scheme
+        Tag["Automated Classification Tags<br/>metadata & labels"]:::scheme
+    end
+    subgraph Controls["② Controls Sized to Sensitivity"]
+        Size["Controls by Sensitivity<br/>encryption · access · retention"]:::ctrl
+        Isolate["Isolation Boundaries<br/>by sensitivity level"]:::ctrl
+        Enforce["Policy Guardrails<br/>SCP · Config · IAM"]:::ctrl
+    end
+    subgraph Lifecycle["③ Discovery, Lifecycle & Provenance"]
+        Macie["Amazon Macie<br/>sensitive data discovery"]:::life
+        Pipeline["Pre-Production Classification<br/>scan before release"]:::life
+        Runtime["Continuous Classification<br/>running environments"]:::life
+        Alert["Unauthorized Location Alerts<br/>triage & respond"]:::life
+        Retain["Retention & Transformation<br/>lifecycle policies"]:::life
+        Destroy["Secure Destruction<br/>end of life"]:::life
+        Backup["Isolated Immutable Backups<br/>recovery copies"]:::life
+        Lineage["Data Provenance<br/>origin & transformations"]:::life
+    end
+    Levels --> Catalog --> Map
+    Map -.->|reports gaps| Levels
+    Catalog -->|drives controls| Size --> Isolate
+    Enforce --> Size & Isolate
+    Macie & Pipeline & Runtime -->|label data| Tag
+    Tag --> Size & Isolate
+    Macie --> Alert -->|triage placement| Catalog
+    Lineage --> Catalog --> Retain --> Destroy
+    Catalog --> Backup

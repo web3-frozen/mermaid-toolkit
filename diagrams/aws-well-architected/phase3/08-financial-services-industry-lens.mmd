@@ -1,0 +1,59 @@
+%% title: Lens Reference Architecture — Financial Services Industry
+%% description: Financial Services Industry lens reference architecture covering digital channels, API/edge security, banking services, ledger data, payments cryptography, risk analytics, and regulatory audit.
+%% category: WA Phase 3
+flowchart TB
+    classDef channel fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef core fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef risk fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef ctrl fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+
+    subgraph Channel["① Digital Channels & Edge"]
+        direction LR
+        Mobile["Mobile banking / web<br/>partner APIs"]:::channel
+        WAF["CloudFront + WAF + Shield<br/>bot & DDoS protection"]:::channel
+        APIGW["API Gateway<br/>mTLS / OAuth2 / throttling"]:::channel
+        IdP["Identity & MFA<br/>Cognito / enterprise IdP"]:::channel
+    end
+
+    subgraph Core["② Banking & Payment Services"]
+        direction LR
+        Domain["Domain services<br/>accounts · payments · cards<br/>EKS / ECS / Lambda"]:::core
+        Workflow["Step Functions / EventBridge<br/>payment saga & reconciliation"]:::core
+        Ledger["Ledger / core banking<br/>Aurora · DynamoDB · immutable audit"]:::data
+        PaymentCrypto["AWS Payment Cryptography<br/>HSM key management"]:::ctrl
+    end
+
+    subgraph Risk["③ Risk, Fraud & Analytics"]
+        direction LR
+        Fraud["Real-time fraud scoring<br/>Kinesis + Lambda/SageMaker"]:::risk
+        AML["AML / KYC analytics<br/>Glue · Athena · Redshift"]:::risk
+        Reporting["Regulatory reporting<br/>QuickSight · audit exports"]:::risk
+    end
+
+    subgraph Controls["④ Security, Compliance & Resilience"]
+        direction LR
+        Guardrails["Organizations + SCP<br/>config rules · control objectives"]:::ctrl
+        Audit["Org CloudTrail + S3 Object Lock<br/>AWS Audit Manager evidence"]:::ctrl
+        Crypto["KMS / CloudHSM<br/>field-level encryption · tokenization"]:::ctrl
+        DR["Multi-region DR<br/>pilot light / active-passive<br/>RTO/RPO rehearsals"]:::ctrl
+        Monitoring["Security Hub · GuardDuty · SIEM<br/>transaction monitoring"]:::ctrl
+    end
+
+    Mobile --> WAF --> APIGW --> IdP
+    IdP --> Domain
+    Domain --> Workflow --> Ledger
+    Domain --> PaymentCrypto
+    Domain --> Fraud --> AML --> Reporting
+    Ledger --> Reporting
+    Guardrails -.-> Core
+    Audit -.-> Core
+    Crypto -.-> Ledger
+    Monitoring -.-> Fraud
+    Monitoring -.-> Core
+    DR -.-> Ledger
+
+    style Channel fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Core fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Risk fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Controls fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px

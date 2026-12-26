@@ -1,0 +1,43 @@
+%% title: Cloud Financial Management Foundation — FND06
+%% description: Detailed cost data sources, standardized attribution, shared cost tooling, licensing governance, outcome metrics, and commitment strategy.
+%% category: WA Phase 2
+flowchart TB
+    classDef data fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef attr fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef tool fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef opt fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph DATA["Cost and Usage Data Foundation"]
+        direction LR
+        CUR["Cost and Usage Report 2.0<br/>S3 export and Athena queries"]:::data
+        CE["Cost Explorer<br/>granular cost and usage"]:::data
+        ANOM["Cost anomaly detection<br/>owned alerts"]:::data
+    end
+    subgraph ATTR["Standardized Attribution"]
+        direction LR
+        TAGS["Cost allocation tags<br/>activated for billing"]:::attr
+        CAT["Standard cost categories<br/>team · product · env · cost center"]:::attr
+        BUDGET["Budgets and forecasts<br/>owner and review cadence"]:::attr
+    end
+    subgraph TOOLING["Shared Tooling and Commercial Governance"]
+        direction LR
+        TOOLS["Shared cost toolchain<br/>role-based dashboards"]:::tool
+        LICENSE["Licensing and third-party<br/>central governance"]:::tool
+    end
+    subgraph OPT["Optimization and Commitments"]
+        direction LR
+        KPI["Outcome metrics<br/>unit cost and cost per value"]:::opt
+        REVIEW["Optimization reviews<br/>right-size before commit"]:::opt
+        COMMIT["Commitment strategy<br/>Savings Plans · RIs · volume pricing"]:::opt
+    end
+    CUR --> CE --> TOOLS
+    TAGS --> CAT --> TOOLS
+    CE --> ANOM
+    TOOLS --> BUDGET
+    TOOLS --> KPI
+    KPI --> REVIEW --> COMMIT
+    LICENSE --> TOOLS
+    ANOM --> BUDGET
+    style DATA fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style ATTR fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style TOOLING fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style OPT fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

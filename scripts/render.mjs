@@ -25,8 +25,14 @@ const KROKI_URL = process.env.KROKI_URL || 'https://kroki.dummysui.monster';
 
 const SOURCE_DIRS = [
   { dir: path.join(ROOT, 'diagrams', 'examples'), category: 'Example' },
-  { dir: path.join(ROOT, 'diagrams', 'templates'), category: 'Template' }
+  { dir: path.join(ROOT, 'diagrams', 'templates'), category: 'Template' },
+  { dir: path.join(ROOT, 'diagrams', 'aws-well-architected', 'phase1'), category: 'WA Phase 1' },
+  { dir: path.join(ROOT, 'diagrams', 'aws-well-architected', 'phase2'), category: 'WA Phase 2' },
+  { dir: path.join(ROOT, 'diagrams', 'aws-well-architected', 'phase3'), category: 'WA Phase 3' }
 ];
+
+const CATEGORY_ORDER = ['Example', 'Template', 'WA Phase 1', 'WA Phase 2', 'WA Phase 3'];
+const CATEGORY_LABELS = { Example: 'Examples', Template: 'Templates' };
 
 marked.setOptions({ gfm: true, breaks: false });
 
@@ -137,6 +143,9 @@ const STYLES = `
       text-decoration: none;
     }
     .badge-example { background: var(--example-soft); color: var(--example); }
+    .badge-wa-phase-1 { background: #e8f5e9; color: #1b5e20; }
+    .badge-wa-phase-2 { background: #e3f2fd; color: #0d47a1; }
+    .badge-wa-phase-3 { background: #fff3e0; color: #bf360c; }
     .diagram-link {
       display: block;
       border: 1px solid var(--line);
@@ -325,6 +334,13 @@ function slugify(relativePath) {
     .toLowerCase();
 }
 
+function categoryClass(category) {
+  return String(category)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function titleCase(value) {
   return value
     .split(/[-_\s]+/)
@@ -408,7 +424,7 @@ function buildGallery(docs) {
           `${doc.title} ${doc.description} ${doc.category}`.toLowerCase()
         )}">
           <div class="card-head">
-            <span class="badge badge-${escapeHtml(doc.category.toLowerCase())}">${escapeHtml(
+            <span class="badge badge-${escapeHtml(categoryClass(doc.category))}">${escapeHtml(
               doc.category
             )}</span>
             <h2><a href="${doc.detail}">${escapeHtml(doc.title)}</a></h2>
@@ -436,7 +452,7 @@ function buildGallery(docs) {
       (category) =>
         `<button type="button" class="filter active" data-filter="${escapeHtml(
           category
-        )}">${escapeHtml(category)}s</button>`
+        )}">${escapeHtml(CATEGORY_LABELS[category] || category)}</button>`
     )
     .join('\n      ');
 
@@ -522,7 +538,7 @@ function buildDetailPage(doc) {
   <header class="detail-hero">
     <div class="wrap">
       <a class="back-link" href="../index.html">← Back to gallery</a>
-      <div><span class="badge badge-${escapeHtml(doc.category.toLowerCase())}">${escapeHtml(
+      <div><span class="badge badge-${escapeHtml(categoryClass(doc.category))}">${escapeHtml(
         doc.category
       )}</span></div>
       <h1>${escapeHtml(doc.title)}</h1>
@@ -606,7 +622,11 @@ function main() {
   if (docs.length === 0) fail('no .mmd files found under diagrams/');
 
   docs.sort((a, b) => {
-    if (a.category !== b.category) return a.category === 'Example' ? -1 : 1;
+    if (a.category !== b.category) {
+      const aIndex = CATEGORY_ORDER.indexOf(a.category);
+      const bIndex = CATEGORY_ORDER.indexOf(b.category);
+      return (aIndex === -1 ? 999 : aIndex) - (bIndex === -1 ? 999 : bIndex);
+    }
     return a.title.localeCompare(b.title);
   });
 

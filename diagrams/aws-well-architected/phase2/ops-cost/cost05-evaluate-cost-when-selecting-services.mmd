@@ -1,0 +1,36 @@
+%% title: COST05 — Evaluate Cost When Selecting Services
+%% description: Requirements-driven service selection using full total cost of ownership, business value, and continuous reassessment.
+%% category: WA Phase 2
+flowchart TB
+    classDef req fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef tco fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef dec fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef cont fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Req["① Requirements & Scope"]
+        Requirements["Workload requirements<br/>performance · compliance · SLA"]:::req
+        Baseline["Current baseline & usage forecast"]:::req
+        Components["All components + dependencies"]:::req
+    end
+    subgraph TCO["② Total Cost of Ownership"]
+        Compute["Infrastructure charges"]:::tco
+        Ops["Operational overhead<br/>management & maintenance"]:::tco
+        Staffing["Staffing & skills required"]:::tco
+        License["Licensing · data transfer · support"]:::tco
+        TcoResult["Full TCO comparison<br/>actual and projected usage"]:::tco
+    end
+    subgraph Decision["③ Deliberate Selection"]
+        Value["Business-value-driven choice"]:::dec
+        Risk["Risk & compliance fit"]:::dec
+        Proportion["Analysis effort proportional<br/>to savings potential"]:::dec
+        Collab["Technical · financial · business<br/>stakeholders align"]:::dec
+    end
+    subgraph Continuous["④ Continuous Reassessment"]
+        Recheck["Reassess as workload changes"]:::cont
+        New["New services & pricing models"]:::cont
+        Feedback["Actual usage feedback into model"]:::cont
+    end
+    Requirements --> Baseline --> Components; Components --> Compute; Components --> Ops
+    Components --> Staffing; Components --> License; Compute --> TcoResult
+    Ops --> TcoResult; Staffing --> TcoResult; License --> TcoResult
+    TcoResult --> Value --> Risk --> Proportion --> Collab
+    Collab --> Recheck --> New; New --> Feedback; Feedback -.-> TcoResult; Recheck --> Feedback

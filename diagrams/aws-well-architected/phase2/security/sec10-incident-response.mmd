@@ -1,0 +1,37 @@
+%% title: Incident Response
+%% description: Pre-identified responders, tested plans and playbooks, foundations for emergency access and forensics, simulation exercises, and blameless learning that feeds back into controls.
+%% category: WA Phase 2
+flowchart TB
+    classDef prep fill:#e8eaf6,stroke:#283593,color:#111742,stroke-width:2px
+    classDef resp fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef learn fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph Prep["① Prepare People, Plans & Foundations"]
+        People["Responders & External Resources<br/>roles · contacts · escalation"]:::prep
+        Plan["Incident Management Plan<br/>severity · communication"]:::prep
+        Playbooks["Scenario Playbooks<br/>tested procedures"]:::prep
+        Emergency["Emergency Access<br/>break-glass roles"]:::prep
+        Forensic["Forensic Environment<br/>isolated account · tooling"]:::prep
+    end
+    subgraph Resp["② Detect, Contain, Eradicate & Recover"]
+        Signal["Findings & Alerts<br/>GuardDuty · Security Hub · logs"]:::resp
+        Triage["Triage & Classification<br/>severity · scope"]:::resp
+        Activate["Activate Response Team<br/>assign lead · open bridge"]:::resp
+        Contain["Containment<br/>isolate resource · revoke creds"]:::resp
+        Evidence["Evidence Preservation<br/>snapshots · immutable logs"]:::resp
+        Eradicate["Eradicate Root Cause<br/>patch · rebuild"]:::resp
+        Recover["Recover<br/>immutable backups · validate"]:::resp
+    end
+    subgraph Learn["③ Simulate & Learn"]
+        Sim["Simulations<br/>tabletop · game days"]:::learn
+        Review["Post-Incident Review<br/>blameless lessons"]:::learn
+        Improve["Update Plans & Controls<br/>track actions"]:::learn
+    end
+    People --> Plan --> Playbooks
+    Emergency -.->|break-glass| Contain
+    Forensic --> Evidence
+    Signal --> Triage --> Activate
+    Activate -->|executes| Playbooks --> Contain
+    Contain --> Evidence --> Eradicate --> Recover
+    Sim -->|exercises| Playbooks & Emergency
+    Recover & Sim --> Review
+    Review --> Improve -->|updates| Plan & Playbooks

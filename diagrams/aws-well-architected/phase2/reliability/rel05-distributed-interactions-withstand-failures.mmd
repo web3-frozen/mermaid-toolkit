@@ -1,0 +1,35 @@
+%% title: Withstand Failures in Distributed Interactions
+%% description: Degrade gracefully, throttle load, bound retries and timeouts, remove local state, and prepare tested emergency levers.
+%% category: WA Phase 2
+flowchart TB
+    classDef resilience fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef control fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef state fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Degrade["① 優雅降級與保護"]
+        Soft["Hard dependency to<br/>soft dependency"]:::resilience
+        Fallback["Cached or partial<br/>fallback response"]:::resilience
+        Graceful["Predictable reduced<br/>response"]:::resilience
+        Throttle["API Gateway or service<br/>request throttling"]:::resilience
+        RateLimit["Per-client rate limit<br/>load shedding"]:::resilience
+        Shed["Shed non-critical<br/>load during incident"]:::resilience
+    end
+    subgraph Interact["② 重試與逾時控制"]
+        Backoff["Exponential backoff<br/>with jitter"]:::control
+        Limit["Bounded retry<br/>attempt cap"]:::control
+        Timeout["Client connection and<br/>request timeouts"]:::control
+        Breaker["Circuit breaker<br/>fail fast"]:::control
+        Queue["Bounded queue<br/>backlog and DLQ"]:::control
+        Observe["Alarm on retry storm<br/>and queue age"]:::control
+    end
+    subgraph State["③ 狀態與緊急槓桿"]
+        Stateless["Stateless compute<br/>any node serves request"]:::state
+        Session["External session<br/>store"]:::state
+        Lever["Pre-tested emergency<br/>levers and feature flags"]:::state
+    end
+    Fallback --> Soft --> Graceful
+    Throttle --> RateLimit --> Shed
+    Backoff --> Limit --> Timeout --> Breaker
+    Breaker --> Queue
+    Breaker --> Graceful
+    Observe --> Lever --> Shed
+    Stateless --> Session

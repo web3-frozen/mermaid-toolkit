@@ -1,0 +1,74 @@
+%% title: Lens Reference Architecture — Data Analytics
+%% description: Data Analytics lens reference architecture with ingestion, data lake, catalog/governance, ETL, warehouse/lakehouse, BI, and ML consumption.
+%% category: WA Phase 3
+flowchart TB
+    classDef source fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef ingest fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef lake fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef consume fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+
+    subgraph Source["① Data Sources"]
+        direction LR
+        Apps["Application databases<br/>CDC / DMS"]:::source
+        Streams["Event / clickstream<br/>Kinesis · MSK"]:::source
+        SaaS["SaaS & files<br/>AppFlow · SFTP · batch"]:::source
+        IoT["IoT / logs / partner data"]:::source
+    end
+
+    subgraph Ingest["② Ingestion & Processing"]
+        direction LR
+        Firehose["Kinesis Data Firehose<br/>stream to S3"]:::ingest
+        Glue["AWS Glue ETL / EMR<br/>Spark jobs"]:::ingest
+        Flink["Managed Service for Apache Flink<br/>real-time transform"]:::ingest
+        Batch["Batch ingestion<br/>DataSync / Snow / Transfer Family"]:::ingest
+    end
+
+    subgraph Lake["③ Governed Data Lake"]
+        direction LR
+        Raw["S3 Raw / Landing zone"]:::lake
+        Curated["S3 Curated / Trusted zone"]:::lake
+        Catalog["Glue Data Catalog<br/>Lake Formation permissions"]:::lake
+        Quality["Data quality & lineage<br/>Glue DQ · OpenLineage"]:::lake
+    end
+
+    subgraph Consume["④ Analytics, Warehouse & BI"]
+        direction LR
+        Athena["Athena<br/>serverless SQL on S3"]:::consume
+        Redshift["Redshift / Redshift Serverless<br/>warehouse"]:::consume
+        QuickSight["QuickSight<br/>dashboards & embedded BI"]:::consume
+        ML["SageMaker / Bedrock<br/>ML & GenAI consumption"]:::consume
+    end
+
+    subgraph Ops["⑤ Security, Ops & Cost"]
+        direction LR
+        Sec["KMS · IAM · Macie<br/>VPC endpoints · private subnets"]:::ingest
+        Obs["CloudWatch · CloudTrail<br/>job SLA & data freshness"]:::ingest
+        Cost["S3 lifecycle · workload mgmt<br/>partitioning & compression"]:::ingest
+    end
+
+    Apps --> Firehose
+    Streams --> Firehose
+    Streams --> Flink
+    SaaS --> Batch
+    IoT --> Firehose
+    Firehose --> Raw
+    Batch --> Raw
+    Flink --> Curated
+    Raw --> Glue --> Curated
+    Glue --> Catalog
+    Curated --> Catalog
+    Catalog --> Quality
+    Curated --> Athena
+    Curated --> Redshift
+    Athena --> QuickSight
+    Redshift --> QuickSight
+    Curated --> ML
+    Sec -.-> Lake
+    Obs -.-> Ingest
+    Cost -.-> Lake
+
+    style Source fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Ingest fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Lake fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Consume fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Ops fill:#f8fafb,stroke:#455a64,stroke-width:1.5px

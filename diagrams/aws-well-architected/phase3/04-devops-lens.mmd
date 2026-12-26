@@ -1,0 +1,52 @@
+%% title: Lens Reference Architecture — DevOps Guidance
+%% description: DevOps lens reference architecture with CI/CD, IaC, progressive delivery, observability, DevSecOps controls, and continuous learning.
+%% category: WA Phase 3
+flowchart TB
+    classDef plan fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef build fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef deliver fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef observe fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+
+    subgraph Plan["① Plan & Collaborate"]
+        direction LR
+        Backlog["Work tracking<br/>issues · ADRs · design review"]:::plan
+        Git["Git branching & PR review<br/>CODEOWNERS · trunk-based"]:::plan
+        IaC["IaC repository<br/>CDK / CloudFormation / Terraform"]:::plan
+    end
+
+    subgraph Build["② Build & Verify"]
+        direction LR
+        CI["CI pipeline<br/>build · unit/integration tests"]:::build
+        Sec["DevSecOps<br/>SAST · dependency/IaC scan · secrets"]:::build
+        Artifact["Artifact & image registry<br/>immutable digest + SBOM"]:::build
+    end
+
+    subgraph Deliver["③ Release & Operate"]
+        direction LR
+        CD["CD pipeline<br/>environment promotion gates"]:::deliver
+        Deploy["Progressive delivery<br/>blue/green · canary · feature flags"]:::deliver
+        Runtime["EKS / ECS / Lambda / EC2<br/>auto scaling"]:::deliver
+        Rollback["Automated rollback<br/>health / SLO gates"]:::deliver
+    end
+
+    subgraph Learn["④ Observe & Learn"]
+        direction LR
+        Telemetry["Logs · metrics · traces · SLOs"]:::observe
+        Feedback["Post-incident reviews<br/>blameless retro"]:::observe
+        Improve["Continuous improvement backlog"]:::observe
+        Platform["Internal developer platform<br/>golden paths & self-service"]:::observe
+    end
+
+    Backlog --> Git --> CI
+    IaC --> Git
+    CI --> Sec --> Artifact --> CD --> Deploy --> Runtime
+    Deploy -->|failed health| Rollback
+    Runtime --> Telemetry --> Feedback --> Improve --> Backlog
+    Improve --> Platform --> Git
+    Telemetry -.->|alerts| CD
+    Rollback --> Telemetry
+
+    style Plan fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Build fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Deliver fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Learn fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px

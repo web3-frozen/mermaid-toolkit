@@ -1,0 +1,57 @@
+%% title: Pillar Reference Architecture — Security
+%% description: Security pillar reference architecture with multi-account governance, identity, permissions, network and data protection, detection, and incident response.
+%% category: WA Phase 1
+flowchart TB
+    classDef gov fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef id fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef protect fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef detect fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+
+    subgraph Gov["① Security Governance & Accounts"]
+        direction LR
+        Org["AWS Organizations<br/>OU + SCP + RCP"]:::gov
+        CT["Control Tower<br/>Landing Zone"]:::gov
+        Audit["Log Archive + Audit Accounts<br/>delegated admin"]:::gov
+        Compliance["AWS Config · Audit Manager<br/>compliance evidence"]:::gov
+    end
+
+    subgraph Identity["② Identity & Permissions"]
+        direction LR
+        IdP["Enterprise IdP<br/>SAML / OIDC"]:::id
+        SSO["IAM Identity Center<br/>SSO + permission sets"]:::id
+        Roles["IAM Roles + Permission Boundaries<br/>least privilege"]:::id
+        Secrets["Secrets Manager · KMS<br/>no long-lived keys"]:::id
+    end
+
+    subgraph Protect["③ Network, Compute & Data Protection"]
+        direction LR
+        Edge["CloudFront + WAF<br/>DDoS / L7 protection"]:::protect
+        Net["VPC · Private Subnets · VPC Endpoints<br/>Security Groups · Network Firewall"]:::protect
+        Compute["Hardened AMI / Container<br/>patch mgmt · Inspector"]:::protect
+        Data["KMS · ACM TLS · S3 Block Public Access<br/>Macie data discovery"]:::protect
+    end
+
+    subgraph Detect["④ Detection, Logging & Incident Response"]
+        direction LR
+        Trail["Org CloudTrail · VPC Flow Logs<br/>immutable log archive"]:::detect
+        Findings["GuardDuty · Security Hub · Config<br/>Inspector · Access Analyzer"]:::detect
+        SIEM["Security Lake / SIEM<br/>correlation & alerting"]:::detect
+        IR["Incident response plan<br/>forensics · playbooks · automation"]:::detect
+    end
+
+    Org --> CT
+    IdP --> SSO --> Roles --> Secrets
+    SSO --> Roles
+    Edge --> Net --> Compute --> Data
+    Roles -.->|access resources| Compute
+    Roles -.->|access resources| Data
+    Org --> Trail
+    Trail --> Findings --> SIEM --> IR
+    Compliance --> SIEM
+    IR -.->|remediate / isolate| Protect
+    Compliance -.->|guardrails| Org
+
+    style Gov fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Identity fill:#effbfd,stroke:#00838f,stroke-width:1.5px
+    style Protect fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Detect fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px

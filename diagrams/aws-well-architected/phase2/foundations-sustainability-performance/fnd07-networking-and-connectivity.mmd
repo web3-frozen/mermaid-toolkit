@@ -1,0 +1,49 @@
+%% title: Networking and Connectivity Foundation — FND07
+%% description: Central enterprise network foundation with IP planning, Transit Gateway and hybrid links, inspection controls, shared DNS, and continuous validation.
+%% category: WA Phase 2
+flowchart TB
+    classDef core fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef protect fill:#ffebee,stroke:#b71c1c,color:#4a0d0d,stroke-width:2px
+    classDef dns fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef consume fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    subgraph CORE["Central Network Foundation"]
+        direction LR
+        IPAM["IP address plan<br/>CIDR with growth reserves"]:::core
+        TGW["Transit Gateway hub<br/>central VPC attachment"]:::core
+        HYBRID["Direct Connect and VPN<br/>hybrid connectivity"]:::core
+        SHARED["Shared services VPC<br/>RAM shared subnets"]:::core
+    end
+    subgraph PROTECT["Centralized Protection and Inspection"]
+        direction LR
+        FW["AWS Network Firewall<br/>inspection VPC"]:::protect
+        SEG["Segmentation<br/>security groups · NACLs · routing"]:::protect
+        EDGE["WAF and Shield<br/>edge protection"]:::protect
+    end
+    subgraph DNS["Centralized DNS Management"]
+        direction LR
+        RESOLVER["Route 53 Resolver<br/>central and hybrid DNS"]:::dns
+        ZONES["Private hosted zones<br/>shared via RAM"]:::dns
+        DNSFW["Resolver DNS Firewall<br/>filtering and failover"]:::dns
+    end
+    subgraph CONSUME["Self-Service Consumption and Validation"]
+        direction LR
+        MODULES["Vetted IaC network modules<br/>self-service patterns"]:::consume
+        VALIDATE["Reachability and Network Access Analyzer<br/>continuous validation"]:::consume
+    end
+    IPAM --> TGW
+    TGW --> FW
+    HYBRID --> TGW
+    SHARED --> TGW
+    FW --> SEG
+    EDGE --> FW
+    RESOLVER --> ZONES
+    RESOLVER --> DNSFW
+    TGW --> RESOLVER
+    MODULES --> SHARED
+    MODULES --> SEG
+    SEG --> VALIDATE
+    DNSFW --> VALIDATE
+    style CORE fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style PROTECT fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px
+    style DNS fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style CONSUME fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px

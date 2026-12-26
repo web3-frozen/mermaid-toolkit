@@ -1,0 +1,36 @@
+%% title: COST07 — Select the Best Pricing Model
+%% description: Match each component to commitment, spot, or on-demand pricing, choose Regions on cost, and review agreements.
+%% category: WA Phase 2
+flowchart TB
+    classDef analyze fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef model fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef region fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef cadence fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Analyze["① Analyze Usage Pattern"]
+        Measure["Measure how each component runs<br/>steady · variable · interruptible"]:::analyze
+        Forecast["Forecast utilization baseline"]:::analyze
+        Granularity["Per-component usage data<br/>Cost Explorer · CUR"]:::analyze
+        CostModel["Pricing model analysis<br/>per workload component"]:::analyze
+    end
+    subgraph Models["② Fit Pricing to Component"]
+        Commit["Commitment-based discounts<br/>Savings Plans · RIs sized to floor"]:::model
+        CommitPlan["Commitment purchase plan<br/>12-month vs 3-year term"]:::model
+        Spot["Spot / interruptible<br/>discounted spare capacity"]:::model
+        OnDemand["On-Demand / serverless<br/>elastic & short-lived usage"]:::model
+    end
+    subgraph Region["③ Region & Third Party"]
+        Coverage["Monitor commitment coverage"]:::region
+        ChooseRegion["Choose Region by cost<br/>weigh latency & compliance"]:::region
+        DataResidency["Data residency & latency<br/>constraints"]:::region
+        Third["Third-party agreements<br/>terms track value returned"]:::region
+    end
+    subgraph Cadence["④ Review Cadence"]
+        Review["Regular cadence review"]:::cadence
+        Expiry["Track commitment expiry dates"]:::cadence
+        Adjust["Adjust commitments and choices<br/>as usage changes"]:::cadence
+    end
+    Measure --> Forecast --> Granularity --> CostModel
+    CostModel --> Commit --> CommitPlan --> Coverage
+    CostModel --> Spot; CostModel --> OnDemand; Spot --> Coverage; OnDemand --> Coverage
+    Coverage --> ChooseRegion --> DataResidency --> Third --> Review --> Expiry --> Adjust
+    Adjust -.-> Measure

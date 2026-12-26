@@ -1,0 +1,35 @@
+%% title: OPS02 — Derive Essential Insights
+%% description: Focused telemetry turned into baselines, correlated signals, actionable dashboards, and regular analysis.
+%% category: WA Phase 2
+flowchart TB
+    classDef signal fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef base fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef insight fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef act fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Signals["① Focused Telemetry Selection"]
+        Metrics["Key metrics<br/>RED · resource · business"]:::signal
+        Logs["Relevant logs<br/>errors · audit events"]:::signal
+        Traces["Traces for key requests"]:::signal
+        Drop["Drop low-value data<br/>filtering · sampling"]:::signal
+    end
+    subgraph Baseline["② Baseline & Correlation"]
+        BaselineSig["Baseline each key signal"]:::base
+        Correlate["Correlate metrics logs traces"]:::base
+        Deviation["Detect deviation<br/>anomaly & trend"]:::base
+    end
+    subgraph Insights["③ Actionable Insights"]
+        KPI["Defined KPIs<br/>business outcomes"]:::insight
+        AppSignals["CloudWatch Application Signals<br/>RED + SLOs"]:::insight
+        Dash["Dashboards tied to KPIs"]:::insight
+        Alarm["Threshold / SLO burn alerts"]:::insight
+    end
+    subgraph Decide["④ Data-Driven Decisions"]
+        Review["Regular metric review"]:::act
+        Stakeholders["Stakeholder review<br/>aligned to business goals"]:::act
+        Triage["Early intervention<br/>before business impact"]:::act
+        Tune["Refine KPIs and thresholds"]:::act
+    end
+    Metrics --> BaselineSig; Logs --> Correlate; Traces --> Correlate; Drop -.-> Metrics
+    BaselineSig --> Deviation; Correlate --> Deviation
+    KPI --> Dash; AppSignals --> Dash; AppSignals --> Alarm; Deviation --> Alarm
+    Dash --> Review; Review --> Stakeholders; Alarm --> Triage; Review --> Tune; Tune -.-> KPI

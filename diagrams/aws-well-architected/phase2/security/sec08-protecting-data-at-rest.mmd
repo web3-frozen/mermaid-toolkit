@@ -1,0 +1,36 @@
+%% title: Protecting Data at Rest
+%% description: Classification-mapped key management, encryption by default, least-privilege data access, drift-resistant automation, and immutable backups isolated from the source environment.
+%% category: WA Phase 2
+flowchart TB
+    classDef key fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef data fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef auto fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph Keys["① Key Management Lifecycle"]
+        KMS["AWS KMS Keys<br/>mapped to classification"]:::key
+        HSM["AWS CloudHSM<br/>dedicated HSM if required"]:::key
+        Rotate["Automatic Key Rotation<br/>lifecycle management"]:::key
+        KeyAudit["KMS Usage Audit<br/>CloudTrail · anomaly alerts"]:::key
+        Context["KMS Encryption Context<br/>confused-deputy protection"]:::key
+        KeyPol["Least-Privilege Key Policies<br/>no plaintext key access"]:::key
+    end
+    subgraph Data["② Encryption & Data Access"]
+        Default["Encrypt by Default<br/>S3 · EBS · RDS · DynamoDB"]:::data
+        Block["Block Public Access<br/>deny by default"]:::data
+        Isolate["Sensitivity Isolation<br/>separate accounts · prefixes"]:::data
+        Access["Least-Privilege Data Access<br/>tokenization & masking"]:::data
+    end
+    subgraph Auto["③ Automation & Recovery"]
+        IaC["IaC Protection Controls<br/>validated templates"]:::auto
+        Enforce["SCP · Config Rules<br/>encryption enforcement"]:::auto
+        Drift["Drift Detection<br/>Config auto-remediation"]:::auto
+        Backup["Immutable Backups<br/>separate account · Vault Lock"]:::auto
+        Restore["Restore Validation<br/>tested recovery"]:::auto
+    end
+    KMS --> Rotate & KeyAudit
+    HSM -.->|dedicated backing| KMS
+    Context --> KeyPol --> Access
+    KMS --> Default & Isolate
+    Block --> Isolate
+    IaC --> Enforce --> Default & Block
+    Drift -.->|auto-remediate| IaC
+    Backup -->|ransomware recovery| Restore

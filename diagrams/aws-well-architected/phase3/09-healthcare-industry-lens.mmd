@@ -1,0 +1,71 @@
+%% title: Lens Reference Architecture — Healthcare Industry
+%% description: Healthcare lens reference architecture covering patient/clinician channels, FHIR interoperability, clinical data lake, analytics/ML, PHI protection, and compliance audit.
+%% category: WA Phase 3
+flowchart TB
+    classDef channel fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef interop fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef analytics fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef ctrl fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+
+    subgraph Channel["① Patient & Clinician Channels"]
+        direction LR
+        Patients["Patient portal / mobile<br/>telehealth"]:::channel
+        Clinicians["Clinician workstation / EHR"]:::channel
+        Partners["Labs · imaging · payer APIs"]:::channel
+        Edge["CloudFront + WAF<br/>Cognito / enterprise IdP"]:::channel
+    end
+
+    subgraph Interop["② Interoperability & Integration"]
+        direction LR
+        FHIR["AWS HealthLake<br/>FHIR R4 store"]:::interop
+        API["API Gateway / EventBridge<br/>HL7/FHIR events"]:::interop
+        Consent["Consent & access control<br/>Lake Formation / IAM"]:::interop
+        Integration["Integration services<br/>ECS / Lambda / MQ"]:::interop
+    end
+
+    subgraph Data["③ Clinical & Operational Data"]
+        direction LR
+        Clinical["Clinical data lake<br/>S3 + Glue Catalog"]:::data
+        Imaging["AWS HealthImaging<br/>DICOM store"]:::data
+        EHR["EHR / claims / scheduling"]:::data
+        Deid["De-identification<br/>Comprehend Medical / Macie"]:::data
+    end
+
+    subgraph Analytics["④ Analytics, Research & ML"]
+        direction LR
+        Population["Population health<br/>Athena / Redshift"]:::analytics
+        ML["Clinical ML<br/>SageMaker · Bedrock"]:::analytics
+        Reporting["Quality & compliance reporting"]:::analytics
+    end
+
+    subgraph Controls["⑤ PHI Protection & Compliance"]
+        direction LR
+        Encrypt["KMS + TLS every hop<br/>field-level encryption"]:::ctrl
+        Audit["CloudTrail + Config<br/>Audit Manager evidence"]:::ctrl
+        Detect["GuardDuty · Security Hub<br/>Macie · Inspector"]:::ctrl
+        DR["Backup + cross-region DR<br/>RTO/RPO for clinical systems"]:::ctrl
+    end
+
+    Patients --> Edge
+    Clinicians --> Edge
+    Partners --> Edge
+    Edge --> API --> Integration --> FHIR
+    FHIR --> Clinical
+    Imaging --> Clinical
+    EHR --> Clinical
+    Clinical --> Deid --> Population
+    Clinical --> ML
+    Clinical --> Reporting
+    Consent -.-> API
+    Consent -.-> FHIR
+    Encrypt -.-> Data
+    Audit -.-> Interop
+    Detect -.-> Data
+    DR -.-> Data
+
+    style Channel fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Interop fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Analytics fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Controls fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px

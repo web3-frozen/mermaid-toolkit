@@ -1,0 +1,35 @@
+%% title: Protecting Compute
+%% description: Hardened compute baselines, verified software provenance, risk-based vulnerability remediation, reduced interactive access, and automated immutable replacement.
+%% category: WA Phase 2
+flowchart TB
+    classDef base fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef vuln fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef ops fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph Baseline["① Secure Baseline & Software Integrity"]
+        Hard["Hardened Images<br/>EC2 Image Builder · CIS"]:::base
+        Registry["Approved Private Registry<br/>ECR · minimal packages"]:::base
+        ImageScan["Registry Image Scanning<br/>block vulnerable images"]:::base
+        SBOM["SBOM & Dependency Inventory<br/>approved software"]:::base
+        Sign["Artifact Signing<br/>AWS Signer · provenance"]:::base
+        Verify["Runtime Integrity Check<br/>verified before execution"]:::base
+    end
+    subgraph Vuln["② Vulnerability Management"]
+        Inspector["Amazon Inspector · GuardDuty<br/>continuous scan + runtime"]:::vuln
+        Risk["Risk-Based Prioritization<br/>sensitivity · exposure · impact"]:::vuln
+        Patch["SSM Patch Manager<br/>automated patching"]:::vuln
+        Immutable["Immutable Compute<br/>replace from updated image"]:::vuln
+    end
+    subgraph Ops["③ Access & Automated Operations"]
+        NoSSH["No Routine SSH / RDP<br/>no admin inbound ports"]:::ops
+        Session["SSM Session Manager<br/>logged emergency sessions"]:::ops
+        Pipeline["CI/CD Pipeline<br/>automated deployment"]:::ops
+        Runbook["SSM Automation Runbooks<br/>remediate + manual override"]:::ops
+        Exception["Exception Review<br/>time-bound approvals"]:::ops
+    end
+    Hard --> Registry --> ImageScan --> SBOM --> Sign --> Verify
+    Inspector --> Risk --> Patch --> Immutable
+    Verify -->|gates| Pipeline
+    Pipeline -->|deploy immutable image| Immutable
+    NoSSH --> Session --> Runbook
+    Runbook -->|remediate or pause| Patch
+    Exception -.->|review & expire| Risk

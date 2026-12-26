@@ -1,0 +1,36 @@
+%% title: COST10 — Automate Operations
+%% description: Prioritize high-value operational automation, version and test automation code, and use generative AI with human review.
+%% category: WA Phase 2
+flowchart TB
+    classDef eval fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef auto fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef guard fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef genai fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Evaluate["① Choose Automation Candidates"]
+        Repeat["Frequent · long-running ·<br/>error-prone manual tasks"]:::eval
+        Cost["Manual effort & error cost"]:::eval
+        ROI["Automation investment<br/>manual cost vs build effort"]:::eval
+        Skip["Leave low-value tasks alone"]:::eval
+    end
+    subgraph Automate["② Automate Routine Ops"]
+        Provision["Provisioning & configuration<br/>IaC · AWS CloudFormation"]:::auto
+        Patch["Patching & monitoring<br/>AWS Systems Manager"]:::auto
+        Inventory["Automated inventory & tagging"]:::auto
+        Cleanup["Resource cleanup<br/>scheduled automation"]:::auto
+    end
+    subgraph Govern["③ Reliable Automation"]
+        VCS["Version-controlled automation code"]:::guard
+        Test["Tested & documented"]:::guard
+        Guards["Guardrails & rollback<br/>safe scope"]:::guard
+        Reports["Scheduled cost tracking<br/>reliable visibility"]:::guard
+        Success["Automation success metrics"]:::guard
+    end
+    subgraph GenAI["④ AI-Assisted Efficiency"]
+        Query["Natural-language cost analysis<br/>query spend · find opportunities"]:::genai
+        PromptGuards["Prompt guardrails<br/>data protection"]:::genai
+        Review["Human reviews decisions<br/>before action"]:::genai
+    end
+    Repeat --> Cost --> ROI --> Provision; ROI --> Skip
+    Provision --> Patch --> Inventory --> Cleanup --> Reports
+    VCS --> Test --> Guards; Guards -.-> Provision; Guards --> Success
+    Query --> PromptGuards --> Review; Review --> Cleanup

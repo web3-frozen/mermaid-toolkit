@@ -1,0 +1,40 @@
+%% title: Multi-Account Environment Foundation — FND01
+%% description: Multi-account AWS organization with OU boundary guardrails, delegated administration, automated account vending, and enforced ownership tags.
+%% category: WA Phase 2
+flowchart TB
+    classDef gov fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef bound fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef deleg fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef owner fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph MGMT["Management Account - Governance Only"]
+        direction LR
+        ORGS["AWS Organizations<br/>root SCPs and RIs"]:::gov
+        CT["Control Tower<br/>landing zone controls"]:::gov
+        IDC["IAM Identity Center<br/>permission sets"]:::gov
+    end
+    subgraph OUS["OU Structure by Security and Lifecycle Boundary"]
+        direction LR
+        SEC["Security OU<br/>log archive and security tooling"]:::bound
+        INFRA["Infrastructure OU<br/>shared network and services"]:::bound
+        WORK["Workloads OU<br/>prod separated from non-prod"]:::bound
+        SBOX["Sandbox OU<br/>experimental and temporary"]:::bound
+    end
+    subgraph DELEG["Delegated Administration and Account Vending"]
+        direction LR
+        DEL["Delegated member admins<br/>GuardDuty · Security Hub · Config"]:::deleg
+        FAC["Account Factory<br/>automated baseline provisioning"]:::deleg
+    end
+    subgraph OWN["Ownership and Environment Guardrails"]
+        direction LR
+        TAGS["Enforced tags<br/>owner role · cost center · env"]:::owner
+        ENVP["Progressive access tightening<br/>sandbox to staging to prod"]:::owner
+    end
+    ORGS --> CT
+    CT --> SEC & INFRA & WORK & SBOX
+    ORGS --> IDC --> DEL --> FAC
+    FAC --> TAGS --> ENVP
+    SBOX -.->|contained experiments| ENVP
+    style MGMT fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style OUS fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style DELEG fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style OWN fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

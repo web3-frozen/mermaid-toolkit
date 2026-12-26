@@ -1,0 +1,62 @@
+%% title: Lens Reference Architecture — Generative AI
+%% description: Generative AI lens reference architecture covering application front door, guardrails, orchestration/agents, foundation models, RAG data, evaluation, observability, and governance.
+%% category: WA Phase 3
+flowchart TB
+    classDef app fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef ai fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef govern fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+
+    subgraph App["① Applications & Front Door"]
+        direction LR
+        Users["Web / mobile / chat users"]:::app
+        Edge["CloudFront + WAF<br/>rate limits · bot control"]:::app
+        API["API Gateway / AppSync<br/>auth · tenant context"]:::app
+        AppLogic["Application services<br/>EKS / ECS / Lambda"]:::app
+    end
+
+    subgraph AI["② Orchestration & Foundation Models"]
+        direction LR
+        Bedrock["Amazon Bedrock<br/>Claude / Titan / Llama"]:::ai
+        SageMaker["SageMaker endpoints<br/>custom / fine-tuned models"]:::ai
+        Orchestrator["Prompt orchestration / agents<br/>LangGraph · Bedrock Agents"]:::ai
+        Guardrails["Bedrock Guardrails<br/>PII redaction · denied topics"]:::ai
+    end
+
+    subgraph Data["③ Grounding & Knowledge (RAG)"]
+        direction LR
+        Sources["Curated content<br/>S3 / Confluence / DB"]:::data
+        ChunkEmbed["Chunking + embeddings<br/>Bedrock / SageMaker"]:::data
+        Vector["Vector store<br/>OpenSearch Serverless / Aurora pgvector"]:::data
+        Cache["Semantic cache<br/>ElastiCache / DynamoDB"]:::data
+    end
+
+    subgraph Ops["④ Evaluation, Observability & Governance"]
+        direction LR
+        Eval["Automated evaluation<br/>Bedrock eval · human review"]:::govern
+        Observe["Tracing & logging<br/>CloudWatch · Langfuse/OTel"]:::govern
+        Security["IAM · KMS · VPC endpoints<br/>prompt injection guards"]:::govern
+        FinOps["Token/cost controls<br/>quotas · model routing · caching"]:::govern
+    end
+
+    Users --> Edge --> API --> AppLogic
+    AppLogic --> Guardrails --> Orchestrator
+    Orchestrator --> Bedrock
+    Orchestrator --> SageMaker
+    Orchestrator --> Vector
+    Sources --> ChunkEmbed --> Vector
+    AppLogic --> Cache
+    Orchestrator --> Cache
+    Guardrails --> Observe
+    Orchestrator --> Observe
+    Observe --> Eval
+    Eval -.->|feedback / prompt improvements| Orchestrator
+    Security -.-> AI
+    Security -.-> Data
+    FinOps -.-> AI
+    FinOps -.-> Observe
+
+    style App fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style AI fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Ops fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

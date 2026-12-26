@@ -1,0 +1,35 @@
+%% title: Adapt to Demand with Elastic Scaling
+%% description: Provision infrastructure as code, scale automatically on demand and impairment signals, and validate limits with production-scale load tests.
+%% category: WA Phase 2
+flowchart TB
+    classDef provision fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef scale fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef test fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    subgraph Provision["① 自動化供應"]
+        IaC["CloudFormation or CDK<br/>infrastructure as code"]:::provision
+        Pipeline["CI/CD provisioning<br/>pipeline"]:::provision
+        Image["Golden AMI and<br/>immutable templates"]:::provision
+        Capacity["Capacity and quota<br/>planning"]:::provision
+    end
+    subgraph Scaling["② 需求與健康驅動伸縮"]
+        Metric["Demand metric<br/>scales out and in"]:::scale
+        ASG["EC2 Auto Scaling or<br/>EKS Karpenter"]:::scale
+        Target["Target tracking<br/>with burst headroom"]:::scale
+        Warm["Warm pool or<br/>pre-scaled headroom"]:::scale
+        Health["Deep health checks<br/>not just process up"]:::scale
+        Replace["Replace impaired<br/>resources automatically"]:::scale
+        Alarm["Alarm on latency<br/>and saturation"]:::scale
+    end
+    subgraph Validate["③ 壓力驗證"]
+        LoadTest["Production-scale<br/>load test"]:::test
+        Peak["Peak spike and<br/>stress scenarios"]:::test
+        Break["Find breaking<br/>point before customers"]:::test
+        Retest["Retest as demand<br/>grows"]:::test
+    end
+    Capacity --> IaC --> Pipeline --> Image
+    Metric --> ASG --> Target --> Warm
+    Alarm --> Replace
+    Health --> Replace
+    Replace --> ASG
+    LoadTest --> Peak --> Break --> Retest
+    Retest --> Capacity

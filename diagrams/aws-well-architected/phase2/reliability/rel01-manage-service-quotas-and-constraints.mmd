@@ -1,0 +1,37 @@
+%% title: Manage Service Quotas and Constraints
+%% description: Inventory, monitor, and automate AWS service quotas while designing around fixed constraints and preserving failover headroom.
+%% category: WA Phase 2
+flowchart TB
+    classDef gov fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef mon fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef arch fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef auto fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    subgraph Inventory["① 盤點與分類"]
+        Quotas["Service Quotas console<br/>per account and Region"]:::gov
+        TA["AWS Trusted Advisor<br/>service limit checks"]:::gov
+        Classify["Adjustable quota vs<br/>fixed constraint"]:::gov
+        Org["AWS Organizations<br/>account inventory"]:::gov
+    end
+    subgraph Monitor["② 監控與跨區治理"]
+        CW["CloudWatch quota<br/>utilization metrics"]:::mon
+        Alarm["Headroom alarm<br/>before ceiling"]:::mon
+        Owner["Named quota owner<br/>and response runbook"]:::mon
+        Reconcile["Cross-account and<br/>Region reconciliation"]:::mon
+        Headroom["Failover headroom<br/>secondary Region check"]:::mon
+        Fixed["Architecture for<br/>fixed constraints"]:::arch
+    end
+    subgraph Automate["③ 自動化與容量保障"]
+        Event["EventBridge and SNS<br/>alert routing"]:::auto
+        API["Service Quotas API<br/>request increase"]:::auto
+        Support["AWS Support<br/>quota review"]:::auto
+        Release["Released quota<br/>tracking"]:::auto
+        Pipeline["Quota gate in<br/>deployment pipeline"]:::auto
+    end
+    Quotas --> TA --> Classify --> CW
+    Org --> Reconcile --> CW
+    CW --> Alarm --> Owner
+    Owner --> Event --> API --> Support
+    Classify --> Fixed
+    Headroom --> Reconcile
+    Release --> Reconcile
+    Pipeline --> Reconcile

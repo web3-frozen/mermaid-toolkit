@@ -1,0 +1,36 @@
+%% title: COST04 — Plan for Data Transfer
+%% description: Map network paths and pricing, model transfer cost before deployment, and optimize architecture for egress.
+%% category: WA Phase 2
+flowchart TB
+    classDef map fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef model fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef opt fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef revisit fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Map["① Map Paths & Pricing"]
+        Flows["Data flow diagram<br/>with cost annotations"]:::map
+        Paths["Document network paths<br/>origins · destinations · frequency"]:::map
+        Pricing["Attach transfer pricing<br/>per path · service"]:::map
+        Shared["Shared network components<br/>defined allocation method"]:::map
+    end
+    subgraph Model["② Model Before Deploy"]
+        CostModel["Model transfer cost<br/>across usage levels"]:::model
+        Scenario["Scenario comparison<br/>low · expected · peak usage"]:::model
+        Compare["Compare architectural options<br/>projected cost"]:::model
+        Tradeoff["Weigh cost vs latency<br/>resilience and security"]:::model
+    end
+    subgraph Optimize["③ Optimize Design"]
+        Region["Keep traffic in Region / AZ<br/>avoid cross-AZ hairpinning"]:::opt
+        Edge["CloudFront · VPC endpoints<br/>PrivateLink · Direct Connect"]:::opt
+        Storage["Service placement<br/>reduce egress & hops"]:::opt
+        Compress["Compression & batching<br/>reduce bytes transferred"]:::opt
+    end
+    subgraph Revisit["④ Revisit Continuously"]
+        Growth["Revisit as workload grows"]:::revisit
+        Owner["Named cost owner per path"]:::revisit
+        Price["Revisit as pricing changes"]:::revisit
+    end
+    Flows --> Paths --> Pricing --> Shared; Shared --> CostModel
+    CostModel --> Scenario --> Compare --> Tradeoff
+    Tradeoff --> Region; Tradeoff --> Edge; Tradeoff --> Storage; Tradeoff --> Compress
+    Region --> Growth; Edge --> Growth; Storage --> Growth; Compress --> Growth
+    Growth --> Owner --> Price; Price -.-> CostModel

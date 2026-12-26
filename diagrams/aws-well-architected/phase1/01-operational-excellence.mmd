@@ -1,0 +1,56 @@
+%% title: Pillar Reference Architecture — Operational Excellence
+%% description: Operational Excellence reference architecture covering change flow, observability, incident response, runbooks, and continuous improvement.
+%% category: WA Phase 1
+flowchart TB
+    classDef code fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef observe fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef respond fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef learn fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+
+    subgraph Change["① Change Flow with Quality Gates"]
+        direction LR
+        SRC["Source Control<br/>Git + PR review"]:::code
+        CI["CI Pipeline<br/>unit · SAST · IaC scan"]:::code
+        ART["Artifact Repository<br/>signed image / versioned package"]:::code
+        CD["Progressive Delivery<br/>canary · blue/green · feature flags"]:::code
+        ROLLBACK["Automated Rollback<br/>health gates"]:::code
+    end
+
+    subgraph Observe["② Observe from Multiple Perspectives"]
+        direction LR
+        Telemetry["Application · User · Dependency Telemetry<br/>metrics · logs · traces"]:::observe
+        OTel["CloudWatch / OpenTelemetry<br/>X-Ray · structured logs"]:::observe
+        Dash["Dashboards · SLOs · KPIs<br/>actionable insights"]:::observe
+    end
+
+    subgraph Respond["③ Event & Incident Response"]
+        direction LR
+        Alarm["Alarms / EventBridge<br/>actionable alerts"]:::respond
+        Auto["Automated remediation<br/>runbook automation"]:::respond
+        Incident["Incident command<br/>escalation · comms"]:::respond
+        Runbook["Tested runbooks & playbooks<br/>support plans"]:::respond
+    end
+
+    subgraph Learn["④ Learn & Evolve"]
+        direction LR
+        PIR["Post-incident analysis<br/>blameless review"]:::learn
+        Knowledge["Knowledge base / docs"]:::learn
+        Improve["Backlog & architecture improvements<br/>ADR updates"]:::learn
+    end
+
+    SRC --> CI --> ART --> CD
+    CD -->|unhealthy| ROLLBACK
+    CD -->|healthy| Telemetry
+    Telemetry --> OTel --> Dash
+    Dash --> Alarm --> Auto
+    Alarm --> Incident --> Runbook
+    Auto --> Incident
+    Runbook --> PIR --> Knowledge --> Improve
+    Improve -.-> SRC
+    Improve -.-> Dash
+    PIR -.-> Dash
+
+    style Change fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Observe fill:#effbfd,stroke:#00838f,stroke-width:1.5px
+    style Respond fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px
+    style Learn fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px

@@ -1,0 +1,63 @@
+%% title: Lens Reference Architecture — Machine Learning
+%% description: Machine Learning lens reference architecture covering data preparation, feature store, training/tuning, model registry, CI/CD/CT, deployment, and monitoring.
+%% category: WA Phase 3
+flowchart TB
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef build fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef deploy fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef govern fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+
+    subgraph Data["① Data & Feature Engineering"]
+        direction LR
+        S3["S3 data lake / curated data"]:::data
+        Glue["Glue / EMR / Athena<br/>prep & catalog"]:::data
+        FeatureStore["SageMaker Feature Store<br/>online + offline"]:::data
+        Label["Ground Truth / labeling<br/>data quality checks"]:::data
+    end
+
+    subgraph Build["② Train, Tune & Govern"]
+        direction LR
+        Experiments["SageMaker Experiments<br/>notebooks / Studio"]:::build
+        Train["Training jobs<br/>GPU · Spot · distributed"]:::build
+        Tune["Automatic Model Tuning<br/>hyperparameter search"]:::build
+        Registry["Model Registry<br/>versioning · approval status"]:::build
+        Explain["Clarify<br/>bias & explainability"]:::govern
+    end
+
+    subgraph Deploy["③ CI/CD/CT & Serving"]
+        direction LR
+        Pipeline["ML pipeline CI/CD/CT<br/>CodePipeline · Step Functions"]:::deploy
+        Endpoint["Real-time endpoints<br/>autoscaling · Graviton"]:::deploy
+        Batch["Batch Transform"]:::deploy
+        Serverless["Serverless Inference"]:::deploy
+    end
+
+    subgraph Ops["④ Monitor, Secure & Optimize"]
+        direction LR
+        Monitor["Model Monitor<br/>drift · data quality · bias"]:::govern
+        Alarms["CloudWatch alarms<br/>latency · error · cost"]:::govern
+        Security["IAM · KMS · VPC endpoints<br/>private networking"]:::govern
+        FinOps["Cost controls<br/>Spot · right-size · lifecycle"]:::govern
+    end
+
+    S3 --> Glue --> FeatureStore
+    S3 --> Label --> FeatureStore
+    FeatureStore --> Train
+    Experiments --> Train --> Tune --> Registry
+    Registry --> Explain
+    Registry --> Pipeline --> Endpoint
+    Pipeline --> Batch
+    Pipeline --> Serverless
+    Endpoint --> Monitor
+    Batch --> Monitor
+    Serverless --> Monitor
+    Monitor --> Alarms
+    Alarms -.->|feedback| Pipeline
+    Security -.-> Build
+    Security -.-> Deploy
+    FinOps -.-> Build
+
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Build fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Deploy fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Ops fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

@@ -1,0 +1,35 @@
+%% title: Implement Change Safely with Automation
+%% description: Use version-controlled runbooks, automated functional and resilience tests, immutable infrastructure, and tested rollback.
+%% category: WA Phase 2
+flowchart TB
+    classDef define fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef test fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef deploy fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Define["① 標準化與不可變"]
+        Runbook["Version-controlled<br/>runbooks"]:::define
+        IaC["Infrastructure as Code<br/>immutable deploy"]:::define
+        Replace["Replace resources<br/>not edit in place"]:::define
+        Gate["Review and approval<br/>gate"]:::define
+        Artifact["Versioned build<br/>artifact"]:::define
+    end
+    subgraph Pipeline["② 測試閘門"]
+        Func["Functional tests<br/>in pipeline"]:::test
+        Resilience["Resilience tests<br/>failure injection"]:::test
+        Staging["Production-like<br/>pre-production"]:::test
+        Stop["Failed test stops<br/>release"]:::test
+    end
+    subgraph Deploy["③ 部署與回滾"]
+        Auto["Automated deployment<br/>pipeline"]:::deploy
+        Rollout["Staggered canary<br/>or blue-green rollout"]:::deploy
+        Bake["Bake time before<br/>next change"]:::deploy
+        Verify["Post-change<br/>verification"]:::deploy
+        Rollback["Tested automatic<br/>rollback"]:::deploy
+        Patch["Automated patching<br/>and drift detection"]:::deploy
+    end
+    Runbook --> IaC --> Replace
+    Gate --> Artifact --> Func --> Resilience
+    Staging --> Resilience
+    Func --> Auto
+    Resilience --> Stop --> Rollback
+    Auto --> Rollout --> Bake --> Verify --> Patch
+    Patch --> Replace

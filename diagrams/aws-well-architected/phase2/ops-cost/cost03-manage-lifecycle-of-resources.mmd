@@ -1,0 +1,36 @@
+%% title: COST03 — Manage the Lifecycle of Resources
+%% description: Track resource context, detect idle capacity, automate scaling and retirement, and enforce data retention.
+%% category: WA Phase 2
+flowchart TB
+    classDef track fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef opt fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef auto fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Track["① Lifetime Tracking"]
+        Context["Resource context<br/>purpose · owner · env · end date"]:::track
+        EndDate["Expected end date & review date"]:::track
+        Registry["Tags + resource inventory"]:::track
+        Review["Scheduled lifecycle review"]:::track
+    end
+    subgraph Optimize["② Lifecycle Management"]
+        Utilization["Monitor utilization<br/>idle & underutilized detection"]:::opt
+        Scale["Automated scaling<br/>supply tracks demand"]:::opt
+        Downsize["Downsize or terminate<br/>idle resources"]:::opt
+        Retire["Retire & decommission<br/>snapshots · cleanup"]:::opt
+    end
+    subgraph Automation["③ Automated Operations"]
+        IaC["IaC-provisioned resources<br/>always tagged"]:::auto
+        Jobs["Scheduled cleanup jobs<br/>AWS Config · Lambda · SSM"]:::auto
+        Tolerate["Design for resources<br/>appearing & disappearing"]:::auto
+    end
+    subgraph Data["④ Data Retention"]
+        Policy["Retention policy<br/>by data class · compliance"]:::data
+        Rule["S3 lifecycle · backup expiry<br/>DynamoDB TTL"]:::data
+        Archive["Archive to cold storage<br/>S3 Glacier classes"]:::data
+        Audit["Audit retention compliance"]:::data
+    end
+    Context --> EndDate --> Registry --> Review
+    Review --> Utilization; Utilization --> Scale; Utilization --> Downsize --> Retire
+    Review --> Retire; Registry --> Jobs; Utilization --> Jobs; Jobs --> Retire
+    IaC --> Registry; Policy --> Rule --> Archive --> Audit
+    Review -.-> Policy; Tolerate -.-> Scale

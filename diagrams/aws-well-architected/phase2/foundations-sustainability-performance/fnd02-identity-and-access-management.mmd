@@ -1,0 +1,47 @@
+%% title: Identity and Access Management Foundation — FND02
+%% description: Centralized workforce identity, least-privilege guardrails, data perimeter controls, and federated machine identity with credential hygiene.
+%% category: WA Phase 2
+flowchart TB
+    classDef workforce fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef guard fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef machine fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef audit fill:#fce4ec,stroke:#ad1457,color:#4a0d26,stroke-width:2px
+    subgraph WF["Workforce Identity and Root Protection"]
+        direction LR
+        IDP["Central identity provider<br/>SSO and lifecycle sync"]:::workforce
+        IDC["IAM Identity Center<br/>permission sets and MFA"]:::workforce
+        ROOT["Root user<br/>protected and monitored"]:::workforce
+        BREAK["Break-glass access<br/>independent of primary IdP"]:::workforce
+    end
+    subgraph LP["Least Privilege and Organization Guardrails"]
+        direction LR
+        IAM["IAM roles and policies<br/>least privilege by default"]:::guard
+        SCP["SCPs and permission guardrails<br/>organization-wide"]:::guard
+        PERIM["Data perimeter<br/>trusted identities · resources · networks"]:::guard
+        REVIEW["Access Analyzer and reviews<br/>refine unused permissions"]:::guard
+    end
+    subgraph MI["Workload and Machine Identity"]
+        direction LR
+        ROLE["Workload IAM roles<br/>STS short-lived credentials"]:::machine
+        FED["OIDC federation<br/>CI/CD and external workloads"]:::machine
+        SECRET["Secrets Manager<br/>inventoried and rotated secrets"]:::machine
+    end
+    subgraph AUD["Audit and Credential Hygiene"]
+        direction LR
+        AUDIT["CloudTrail and credential reports<br/>periodic audit and rotation"]:::audit
+    end
+    IDP --> IDC --> IAM
+    ROOT -.->|exception only| BREAK
+    BREAK -.-> IAM
+    SCP --> IAM
+    IAM --> ROLE
+    PERIM --> ROLE
+    REVIEW --> IAM
+    FED --> ROLE
+    ROLE --> SECRET
+    AUDIT -.-> REVIEW
+    AUDIT -.-> ROOT
+    style WF fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style LP fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style MI fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style AUD fill:#fdf0f5,stroke:#ad1457,stroke-width:1.5px

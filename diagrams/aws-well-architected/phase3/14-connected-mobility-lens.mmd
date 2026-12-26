@@ -1,0 +1,62 @@
+%% title: Lens Reference Architecture — Connected Mobility
+%% description: Connected Mobility lens reference architecture covering vehicles/edge, secure telemetry ingestion, mobility services, data/analytics, OTA, and safety/compliance controls.
+%% category: WA Phase 3
+flowchart TB
+    classDef edge fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef ingest fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef service fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef ctrl fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef sec fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+
+    subgraph Edge["① Vehicle & Roadside Edge"]
+        direction LR
+        Vehicle["Connected vehicles<br/>TCU / sensors"]:::edge
+        Gateway["Edge gateway / Greengrass<br/>local processing & buffer"]:::edge
+        Charging["Charging / fleet depots"]:::edge
+        Roadside["Roadside / V2X units"]:::edge
+    end
+
+    subgraph Ingest["② Secure Telemetry & Connectivity"]
+        direction LR
+        IoT["IoT Core / MQTT<br/>mTLS device identity"]:::ingest
+        Stream["Kinesis / MSK<br/>telemetry & event stream"]:::ingest
+        API["API Gateway / AppSync<br/>driver & fleet apps"]:::ingest
+        EdgeSecurity["WAF / Private CA<br/>certificate lifecycle"]:::sec
+    end
+
+    subgraph Services["③ Mobility Services & Fleet Ops"]
+        direction LR
+        Fleet["Fleet management & dispatch<br/>EKS / ECS / Lambda"]:::service
+        Mobility["Mobility / booking / payments<br/>Step Functions · EventBridge"]:::service
+        OTA["OTA update & device jobs<br/>phased rollout · rollback"]:::service
+        Location["Location Service<br/>geofencing & routing"]:::service
+    end
+
+    subgraph Data["④ Data, Analytics & Safety"]
+        direction LR
+        Lake["S3 data lake + Glue<br/>trip & telemetry analytics"]:::data
+        TimeSeries["Timestream / DynamoDB<br/>vehicle state"]:::data
+        ML["Predictive maintenance / driver insights<br/>SageMaker"]:::data
+        Safety["Safety & compliance reporting<br/>audit · incident investigation"]:::ctrl
+    end
+
+    Vehicle --> Gateway --> IoT
+    Vehicle --> IoT
+    Charging --> IoT
+    Roadside --> IoT
+    EdgeSecurity --> IoT
+    IoT --> Stream --> TimeSeries
+    Stream --> Lake
+    API --> Mobility
+    Fleet --> OTA --> Gateway
+    Mobility --> Fleet
+    Fleet --> Location
+    Lake --> ML
+    Lake --> Safety
+    TimeSeries --> Fleet
+    Safety -.-> Ops["Security monitoring<br/>GuardDuty · SIEM"]:::sec
+
+    style Edge fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Ingest fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Services fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Data fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

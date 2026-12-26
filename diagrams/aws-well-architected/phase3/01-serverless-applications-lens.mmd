@@ -1,0 +1,66 @@
+%% title: Lens Reference Architecture — Serverless Applications
+%% description: Serverless applications lens reference architecture with API/event front doors, Lambda/Step Functions compute, managed data, security, CI/CD, and observability.
+%% category: WA Phase 3
+flowchart TB
+    classDef edge fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef compute fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef ops fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+
+    subgraph Edge["① Edge & Front Door"]
+        direction LR
+        R53["Route 53 + ACM TLS"]:::edge
+        CF["CloudFront + AWS WAF"]:::edge
+        APIGW["API Gateway / AppSync<br/>auth · throttling · cache"]:::edge
+        Cognito["Amazon Cognito<br/>user pools / OIDC"]:::edge
+    end
+
+    subgraph Compute["② Event-Driven Compute"]
+        direction LR
+        Lambda["AWS Lambda<br/>functions & versions"]:::compute
+        SFN["Step Functions<br/>orchestration & retries"]:::compute
+        Fargate["AWS Fargate<br/>long-running containers"]:::compute
+        EventBridge["EventBridge / SNS / SQS<br/>events · pub/sub · buffers"]:::compute
+    end
+
+    subgraph Data["③ Managed Data & Integration"]
+        direction LR
+        DynamoDB["DynamoDB<br/>on-demand + streams"]:::data
+        Aurora["Aurora Serverless v2"]:::data
+        S3["S3<br/>event notifications + lifecycle"]:::data
+        Cache["ElastiCache Serverless"]:::data
+    end
+
+    subgraph Ops["④ Delivery, Security & Observability"]
+        direction LR
+        CICD["SAM / CDK IaC + CI/CD<br/>canary / linear deployments"]:::ops
+        Secrets["IAM least privilege · Secrets Manager<br/>VPC endpoints / KMS"]:::ops
+        Obs["CloudWatch · X-Ray · Powertools<br/>structured logs · traces · metrics"]:::ops
+        Async["DLQ · idempotency · retry backoff<br/>concurrency controls"]:::ops
+    end
+
+    R53 --> CF --> APIGW
+    Cognito --> APIGW
+    APIGW --> Lambda
+    APIGW --> SFN
+    EventBridge --> Lambda
+    Lambda --> SFN
+    SFN --> Lambda
+    Lambda --> Fargate
+    Lambda --> DynamoDB
+    Lambda --> Aurora
+    Lambda --> S3
+    Lambda --> Cache
+    EventBridge --> SQS["SQS queues"]:::compute
+    SQS --> Lambda
+    CICD --> Compute
+    Secrets --> Compute
+    Lambda -.-> Obs
+    SFN -.-> Obs
+    Lambda -.-> Async
+    Async -.-> EventBridge
+
+    style Edge fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Compute fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Ops fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

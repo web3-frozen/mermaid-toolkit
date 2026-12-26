@@ -1,0 +1,37 @@
+%% title: Withstand Component Failures
+%% description: Detect faults at every layer, fail over automatically using the data plane, hold static capacity, and notify teams against explicit availability targets.
+%% category: WA Phase 2
+flowchart TB
+    classDef detect fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef recover fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef stable fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Detect["① 偵測故障"]
+        Layer["Monitor every layer<br/>including gray failures"]:::detect
+        Health["Health checks and<br/>synthetic probes"]:::detect
+        Alarm["CloudWatch alarms<br/>and event detection"]:::detect
+        Notify["SNS notification<br/>even on auto-heal"]:::detect
+    end
+    subgraph Recover["② 自動復原與資料平面"]
+        Failover["Fail over to<br/>healthy resources"]:::recover
+        Heal["Automated healing<br/>at all layers"]:::recover
+        DataPlane["Data plane recovery<br/>not control plane"]:::recover
+        MultiAZ["Load spread across<br/>AZs and Regions"]:::recover
+        Dependency["Dependency map and<br/>recovery order"]:::recover
+    end
+    subgraph Stability["③ 靜態穩定與目標"]
+        Capacity["Pre-provisioned<br/>failover capacity"]:::stable
+        Static["Static stability<br/>no bimodal behavior"]:::stable
+        Constant["Constant work during<br/>failures"]:::stable
+        Target["Availability target<br/>SLO and SLA"]:::stable
+        Test["Failover and game<br/>day rehearsal"]:::stable
+        Root["Fix root cause of<br/>recurring faults"]:::stable
+    end
+    Layer --> Health --> Alarm --> Notify
+    Alarm --> Failover
+    Failover --> Heal --> Root
+    Failover --> DataPlane
+    MultiAZ --> Failover
+    Dependency --> Failover
+    Target --> Static --> Capacity --> Failover
+    Constant --> Static
+    Test --> Failover

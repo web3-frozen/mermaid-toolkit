@@ -1,0 +1,35 @@
+%% title: Prevent Failures in Distributed Interactions
+%% description: Classify dependencies, decouple through durable intermediaries, do constant work, and make mutating operations idempotent.
+%% category: WA Phase 2
+flowchart TB
+    classDef design fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef pattern fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Classify["① 依賴分類與逾時"]
+        Sync["Synchronous<br/>request response call"]:::design
+        Async["Asynchronous<br/>event or queue message"]:::design
+        Batch["Batch<br/>scheduled job"]:::design
+        Timeout["Explicit timeout<br/>and fail fast"]:::design
+        Boundary["Failure contained<br/>at one boundary"]:::design
+    end
+    subgraph Decouple["② 鬆耦合與固定工作量"]
+        Interface["Published interface<br/>or API"]:::pattern
+        Queue["SQS or EventBridge<br/>durable intermediary"]:::pattern
+        NoShared["No shared database<br/>point-to-point calls"]:::pattern
+        Constant["Control system does<br/>constant work"]:::pattern
+        Shape["Traffic shaping<br/>and admission control"]:::pattern
+    end
+    subgraph Idempotent["③ 冪等與批次安全"]
+        IdemKey["Idempotency key<br/>on mutating calls"]:::pattern
+        Dedupe["Duplicate message<br/>detection"]:::pattern
+        Condition["Conditional write<br/>optimistic locking"]:::pattern
+        Scheduler["Batch scheduler<br/>single active run"]:::pattern
+        DLQ["Retry and DLQ<br/>with bounded attempts"]:::pattern
+    end
+    Sync --> Timeout
+    Async --> Queue
+    Batch --> Scheduler
+    Sync --> Interface --> Boundary
+    NoShared --> Interface
+    Async --> DLQ --> IdemKey
+    Queue --> Dedupe --> IdemKey --> Condition
+    Constant --> Shape

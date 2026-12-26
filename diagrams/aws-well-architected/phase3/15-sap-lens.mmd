@@ -1,0 +1,61 @@
+%% title: Lens Reference Architecture — SAP on AWS
+%% description: SAP lens reference architecture covering SAP HANA, NetWeaver application servers, storage, connectivity, backup/DR, security, automation, and observability.
+%% category: WA Phase 3
+flowchart TB
+    classDef users fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef app fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef dr fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+
+    subgraph Users["① Users & Connectivity"]
+        direction LR
+        Business["Business users / SAP GUI<br/>Fiori / web"]:::users
+        Edge["ALB / API Gateway<br/>WAF · SSO"]:::users
+        Network["Direct Connect / VPN<br/>Transit Gateway · DNS"]:::users
+        Partners["BTP / partner integration<br/>EventBridge / MFT"]:::users
+    end
+
+    subgraph App["② SAP Application Tier"]
+        direction LR
+        NetWeaver["SAP NetWeaver / S/4HANA<br/>app servers (ASCS/ERS)"]:::app
+        Fiori["SAP Fiori / Gateway<br/>front-end servers"]:::app
+        BTP["SAP BTP integration<br/>APIs · events"]:::app
+        Automation["SAP automation<br/>AWS Launch Wizard · SSM"]:::app
+    end
+
+    subgraph Data["③ SAP HANA & Storage"]
+        direction LR
+        HANA["SAP HANA<br/>scale-up / scale-out<br/>Multi-AZ"]:::data
+        Storage["Amazon FSx / EBS<br/>high IOPS storage"]:::data
+        Backup["AWS Backup / Backint<br/>snapshot & log backup"]:::data
+        Archive["S3 archive / document store"]:::data
+    end
+
+    subgraph DR["④ Security, Resilience & Operations"]
+        direction LR
+        Security["KMS · IAM · Secrets Manager<br/>encryption · least privilege"]:::dr
+        Monitor["CloudWatch / SAP monitoring<br/>OS & HANA alerts"]:::dr
+        DR["Pilot light / warm standby<br/>cross-region DR · RTO/RPO"]:::dr
+        Patch["Patch & update orchestration<br/>SAP notes · OS hardening"]:::dr
+    end
+
+    Business --> Edge --> NetWeaver
+    Fiori --> NetWeaver
+    Network --> NetWeaver
+    Partners --> BTP --> NetWeaver
+    NetWeaver --> HANA
+    Fiori --> HANA
+    HANA --> Storage
+    HANA --> Backup --> Archive
+    Security -.-> App
+    Security -.-> Data
+    Monitor -.-> App
+    Monitor -.-> Data
+    DR -.-> Data
+    Patch -.-> App
+    Automation -.-> App
+
+    style Users fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style App fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style DR fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

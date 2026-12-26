@@ -1,0 +1,36 @@
+%% title: Detection
+%% description: Capture security-relevant events across services and applications, centralize tamper-resistant logs, and convert baselines into actionable alarms and responder dashboards.
+%% category: WA Phase 2
+flowchart TB
+    classDef source fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef store fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef alarm fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    subgraph Sources["① Evidence Capture"]
+        Trail["AWS CloudTrail<br/>management & data events"]:::source
+        Flow["VPC Flow Logs<br/>Route 53 Resolver DNS logs"]:::source
+        App["Application & Auth Logs<br/>CloudWatch Logs"]:::source
+        Config["AWS Config<br/>resource state changes"]:::source
+    end
+    subgraph Store["② Centralize & Protect"]
+        Mask["Sensitive Data Masking<br/>before log storage"]:::store
+        Archive["Log Archive Account<br/>centralized retention"]:::store
+        Retention["Retention Policy<br/>defined audit window"]:::store
+        Immutable["KMS · S3 Object Lock<br/>tamper-resistant evidence"]:::store
+        Access["Read-Only Investigator Access<br/>least-privilege log roles"]:::store
+        Lake["Security Lake · SIEM<br/>query & correlate"]:::store
+    end
+    subgraph Action["③ Metrics, Alarms & Response"]
+        Findings["GuardDuty · Security Hub<br/>managed findings"]:::alarm
+        Base["Baselines & Metrics<br/>normal behavior"]:::alarm
+        Alarms["CloudWatch Alarms<br/>actionable thresholds"]:::alarm
+        Dash["Team Dashboards<br/>fast signal under pressure"]:::alarm
+        Route["Alert Routing<br/>on-call responders"]:::alarm
+    end
+    Trail & Flow & App --> Mask
+    Config --> Findings
+    Mask --> Archive --> Retention --> Immutable --> Lake
+    Access -.->|read-only queries| Lake
+    Findings --> Lake
+    Lake --> Base --> Alarms --> Route
+    Lake --> Dash --> Route
+    Route -.->|investigate| Lake

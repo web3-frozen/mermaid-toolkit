@@ -1,0 +1,67 @@
+%% title: Pillar Reference Architecture — Cost Optimization
+%% description: Cost Optimization reference architecture covering FinOps visibility, governance, pricing models, elasticity, storage lifecycle, and continuous optimization.
+%% category: WA Phase 1
+flowchart TB
+    classDef finops fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef optimize fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef data fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef gov fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+
+    subgraph Visibility["① Cost Visibility & Attribution"]
+        direction LR
+        CUR["CUR 2.0 + Athena / QuickSight<br/>cost & usage analytics"]:::finops
+        Tags["Cost Allocation Tags<br/>owner · app · env · cost-center"]:::finops
+        Budget["AWS Budgets<br/>anomaly detection & alerts"]:::finops
+        KPI["Unit economics KPIs<br/>cost per request / tenant"]:::finops
+    end
+
+    subgraph Governance["② FinOps Governance"]
+        direction LR
+        Policy["Tag policies & SCP guardrails"]:::gov
+        Showback["Showback / chargeback"]:::gov
+        Forecast["Forecasting & planning"]:::gov
+        Ownership["Account / OU ownership"]:::gov
+    end
+
+    subgraph Optimize["③ Workload Optimization"]
+        direction LR
+        Rightsize["Compute Optimizer<br/>rightsizing"]:::optimize
+        Pricing["Savings Plans / Reserved<br/>Spot for flexible work"]:::optimize
+        Graviton["Graviton / modern instances"]:::optimize
+        Auto["Auto Scaling / serverless<br/>elastic capacity"]:::optimize
+    end
+
+    subgraph Lifecycle["④ Resource & Data Lifecycle"]
+        direction LR
+        Storage["S3 lifecycle / Intelligent-Tiering<br/>EBS gp3 · snapshot cleanup"]:::data
+        Transfer["Data transfer plan<br/>private endpoints / CloudFront"]:::data
+        Decomm["Decommission unused resources<br/>orphan cleanup"]:::data
+        Idle["Schedules for non-prod<br/>stop outside hours"]:::data
+    end
+
+    subgraph Loop["⑤ Continuous Optimization Loop"]
+        direction LR
+        Review["Monthly FinOps review"]:::finops
+        Action["Owner action items"]:::optimize
+        Measure["Measure savings & guardrails"]:::finops
+    end
+
+    CUR --> Tags --> Budget --> KPI
+    Policy --> Tags
+    Ownership --> Policy
+    Showback --> Ownership
+    KPI --> Review
+    Forecast --> Review
+    Review --> Action --> Measure --> Optimize
+    Measure -.-> CUR
+    Optimize --> Lifecycle
+    Rightsize --> Review
+    Pricing --> Review
+    Auto --> Review
+    Lifecycle --> Measure
+
+    style Visibility fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Governance fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Optimize fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Lifecycle fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Loop fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

@@ -1,0 +1,36 @@
+%% title: Isolate Faults Across Locations and Cells
+%% description: Deploy across isolated locations, automate recovery for single-location components, and partition workloads into bounded cells.
+%% category: WA Phase 2
+flowchart TB
+    classDef place fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef recover fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef cell fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Location["① 多位置部署"]
+        MultiAZ["Multi-AZ production<br/>baseline"]:::place
+        MultiRegion["Multi-Region by<br/>resilience requirement"]:::place
+        Tradeoff["Match strategy to<br/>cost and complexity"]:::place
+        Sync["No cross-Region calls<br/>on normal path"]:::place
+    end
+    subgraph Single["② 單位置組件復原"]
+        Constrained["Component constrained<br/>to one location"]:::recover
+        Rebuild["Automated tested<br/>rebuild path"]:::recover
+        Backup["Backup and restore<br/>to meet RTO RPO"]:::recover
+        Drift["Configuration parity<br/>across locations"]:::recover
+        Test["Failover and cell<br/>isolation test"]:::recover
+    end
+    subgraph Cells["③ 艙壁與 Cell 架構"]
+        Cell["Independent cell<br/>no shared state"]:::cell
+        Bound["Bounded cell size"]:::cell
+        Grow["Grow by adding cells<br/>not enlarging"]:::cell
+        Router["Cell router<br/>maps tenant to cell"]:::cell
+        Redirect["Traffic shifts to<br/>healthy location"]:::cell
+        Blast["Contained blast<br/>radius"]:::cell
+    end
+    MultiAZ --> MultiRegion --> Tradeoff --> Sync
+    Constrained --> Rebuild --> Backup
+    Drift --> Rebuild
+    Test --> Rebuild
+    Cell --> Bound --> Grow
+    Router --> Cell
+    Redirect --> Cell
+    Blast --> Cell

@@ -1,0 +1,35 @@
+%% title: Protecting Data in Transit
+%% description: Automated certificate and key lifecycle, enforced TLS with strong cipher suites across all boundaries, and verified mutual authentication for internal and external traffic.
+%% category: WA Phase 2
+flowchart TB
+    classDef cert fill:#e8eaf6,stroke:#283593,color:#111742,stroke-width:2px
+    classDef enc fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef auth fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph Certs["① Certificate & Key Lifecycle"]
+        ACM["AWS Certificate Manager<br/>managed public certificates"]:::cert
+        PCA["ACM Private CA<br/>internal certificates"]:::cert
+        KeyStore["Private Key Protection<br/>never handled by people"]:::cert
+        Auto["Automated Renewal<br/>deploy · rotate · revoke"]:::cert
+        Monitor["Expiry & Revocation Monitor<br/>prevent outages"]:::cert
+    end
+    subgraph Enc["② Enforce Encryption in Transit"]
+        Policy["Modern TLS Policy<br/>ALB · CloudFront · API Gateway"]:::enc
+        TLS["TLS 1.2+ Strong Ciphers<br/>forward secrecy"]:::enc
+        Enforce["Refuse Plaintext<br/>HTTPS only · redirect"]:::enc
+        Internal["Internal Service-to-Service TLS<br/>no implicit network trust"]:::enc
+        Private["VPC Endpoints · PrivateLink<br/>private connectivity"]:::enc
+    end
+    subgraph Auth["③ Authenticate Communications"]
+        Verify["Verify Peer Identity<br/>certificate validation"]:::auth
+        MTLS["Mutual TLS<br/>service mesh if needed"]:::auth
+        AuthZ["Identity-Based Authorization<br/>IAM · SigV4"]:::auth
+        Attr["Request Attribution<br/>access logs · CloudTrail"]:::auth
+        Anomaly["Anomaly Monitoring<br/>unexpected flows"]:::auth
+    end
+    Auto -->|renews| ACM & PCA
+    ACM & PCA --> Monitor -->|renew early| Auto
+    KeyStore -.->|protects private keys| PCA
+    Policy --> TLS
+    ACM --> Enforce --> TLS --> Internal --> MTLS
+    Private --> Internal
+    Verify --> MTLS --> AuthZ --> Attr --> Anomaly

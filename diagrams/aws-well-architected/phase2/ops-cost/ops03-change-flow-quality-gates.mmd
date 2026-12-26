@@ -1,0 +1,34 @@
+%% title: OPS03 — Adopt Change Flow Processes with Quality Gates
+%% description: Everything-as-code change pipeline with review, automated validation, immutable artifacts, and automated deployment.
+%% category: WA Phase 2
+flowchart LR
+    classDef code fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef build fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef release fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef sustain fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Code["① Everything as Code"]
+        Repo["Git repo + branching<br/>app · IaC · policy · runbooks"]:::code
+        BranchProtect["Branch protection<br/>required checks · approvals"]:::code
+        PR["Pull request review<br/>peer review · CODEOWNERS"]:::code
+        Quality["Code quality gates<br/>lint · SAST · dependency scan"]:::code
+    end
+    subgraph Pipeline["② Build & Validate"]
+        Build["CI build pipeline<br/>CodeBuild · reproducible artifact"]:::build
+        Security["Security & compliance scan<br/>image scan · SBOM"]:::build
+        Test["Automated tests<br/>unit · integration · contract"]:::build
+        Validate["Change validation<br/>IaC scan · policy as code · ephemeral env"]:::build
+    end
+    subgraph Release["③ Release & Deployment"]
+        Artifact["Signed immutable artifact<br/>ECR · S3 · version tag"]:::release
+        CD["Automated deployment<br/>CodePipeline · GitHub Actions"]:::release
+        Deploy["Consistent environments<br/>dev · staging · production"]:::release
+        Observe["Deployment observability<br/>logs · metrics · traces"]:::release
+    end
+    subgraph Sustain["④ Patch & Feedback"]
+        Patch["Patch management<br/>automated OS · runtime · deps"]:::sustain
+        Rollback["Fast rollback capability<br/>previous known-good artifact"]:::sustain
+        Feedback["Fast feedback<br/>pipeline metrics · DORA"]:::sustain
+    end
+    Repo --> BranchProtect --> PR --> Quality --> Build --> Security --> Test --> Validate
+    Validate --> Artifact --> CD --> Deploy --> Observe --> Feedback
+    Feedback -.-> Repo; Patch --> Build; Patch --> Deploy; Feedback --> Rollback; Rollback -.-> Artifact

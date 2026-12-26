@@ -1,0 +1,44 @@
+%% title: Central Observability Management Foundation — FND03
+%% description: Organization-wide observability standards, cross-account telemetry aggregation, centralized AWS Health event routing, and meta-monitoring.
+%% category: WA Phase 2
+flowchart TB
+    classDef std fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef telemetry fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef event fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    classDef meta fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    subgraph STD["Organization Observability Standards"]
+        direction LR
+        POLICY["Observability policy<br/>telemetry baseline and ownership"]:::std
+        INST["Common instrumentation<br/>CloudWatch agent · OpenTelemetry SDK"]:::std
+        SCHEMA["Log and metric schema<br/>correlation IDs and naming"]:::std
+    end
+    subgraph AGG["Cross-Account and Cross-Region Aggregation"]
+        direction LR
+        OAM["Observability Access Manager<br/>metrics · logs · traces"]:::telemetry
+        CW["Central CloudWatch<br/>shared cross-account view"]:::telemetry
+        XRAY["X-Ray and traces<br/>distributed request path"]:::telemetry
+        ARCHIVE["Log archive account<br/>immutable S3 retention"]:::telemetry
+    end
+    subgraph EVENTS["Centralized Event Monitoring and Response"]
+        direction LR
+        HEALTH["AWS Health organizational view<br/>service issues and scheduled changes"]:::event
+        EB["EventBridge central bus<br/>routing by ownership"]:::event
+        RESP["Automated response<br/>runbooks and notifications"]:::event
+    end
+    subgraph META["Observability Health and Cost"]
+        direction LR
+        META["Telemetry health and cost<br/>ingestion lag · sampling · retention"]:::meta
+    end
+    POLICY --> INST --> SCHEMA
+    INST --> OAM
+    OAM --> CW
+    OAM --> XRAY
+    CW --> ARCHIVE
+    HEALTH --> EB --> RESP
+    CW --> META
+    EB --> META
+    RESP -.->|findings feed back| POLICY
+    style STD fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style AGG fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style EVENTS fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px
+    style META fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px

@@ -1,0 +1,36 @@
+%% title: COST08 — Manage Demand and Supply Resources
+%% description: Analyze demand across the business cycle, smooth spikes with buffers and throttles, and scale supply dynamically.
+%% category: WA Phase 2
+flowchart TB
+    classDef analyze fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef smooth fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef supply fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef verify fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Analyze["① Analyze Demand"]
+        Historic["Historical usage & seasonal data"]:::analyze
+        Cycle["Demand across business cycle<br/>seasonal · periodic peaks"]:::analyze
+        Focus["Focus on high-value workloads<br/>with variable demand"]:::analyze
+        Target["Measured demand vs<br/>required response times"]:::analyze
+    end
+    subgraph Smooth["② Smooth Demand"]
+        Buffer["Buffer with queues<br/>SQS · EventBridge · Kinesis"]:::smooth
+        Retry["Retry with backoff & queue draining"]:::smooth
+        Throttle["Throttle at the edge<br/>API Gateway throttling · WAF"]:::smooth
+        Avg["Size capacity to average<br/>not peak demand"]:::smooth
+    end
+    subgraph Supply["③ Dynamic Supply"]
+        Reserved["Reserved baseline capacity<br/>for steady minimum"]:::supply
+        AutoScale["Auto scaling<br/>EC2 ASG · ECS · EKS · Lambda"]:::supply
+        Schedule["Scheduled scaling<br/>predictable time patterns"]:::supply
+        Event["Event-driven capacity<br/>provision on demand"]:::supply
+    end
+    subgraph Verify["④ Verify Fit"]
+        Monitor["Monitor utilization & latency"]:::verify
+        Cost["Compare cost vs service levels"]:::verify
+        Iterate["Adjust policies and limits"]:::verify
+    end
+    Historic --> Cycle --> Focus --> Target
+    Target --> Buffer --> Retry --> Avg; Target --> Throttle --> Avg
+    Avg --> Reserved --> AutoScale; Reserved --> Schedule; Avg --> Event
+    AutoScale --> Monitor; Schedule --> Monitor; Event --> Monitor
+    Monitor --> Cost --> Iterate; Iterate -.-> Cycle

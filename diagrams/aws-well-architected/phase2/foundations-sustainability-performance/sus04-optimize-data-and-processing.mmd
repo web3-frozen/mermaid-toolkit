@@ -1,0 +1,43 @@
+%% title: Optimize Data and Processing — SUS04
+%% description: Eliminate unnecessary data through lifecycle policies, match formats and compression to access patterns, and distribute processing only as much as needed.
+%% category: WA Phase 2
+flowchart TB
+    classDef life fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef format fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef processing fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef topology fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph LIFECYCLE["Eliminate Unnecessary Data"]
+        direction LR
+        OWNER["Dataset owner and purpose<br/>defined retention period"]:::life
+        POLICY["Lifecycle policies<br/>archive · tier · expire"]:::life
+        PURGE["Automated purges<br/>prevent waste returning"]:::life
+    end
+    subgraph FORMAT["Format, Compression, Implementation"]
+        direction LR
+        FMT["Format matches access pattern<br/>columnar for analytics"]:::format
+        COMP["Compression matches temperature<br/>hot vs cold data"]:::format
+    end
+    subgraph EFFICIENCY["Efficient Processing"]
+        direction LR
+        ALGO["Efficient algorithms and libraries<br/>process only required data"]:::processing
+        FILTER["Filter and project early<br/>avoid full scans"]:::processing
+    end
+    subgraph DISTRIBUTED["Appropriate Distributed Design"]
+        direction LR
+        ONLY["Only as distributed as needed<br/>avoid chatty coordination"]:::topology
+        NEAR["Compute near data<br/>minimize cross-AZ and cross-Region"]:::topology
+        ASYNC["Asynchronous patterns<br/>remove idle waiting"]:::topology
+    end
+    OWNER --> POLICY --> PURGE
+    POLICY --> COMP
+    FMT --> ALGO
+    COMP --> ALGO
+    ALGO --> FILTER
+    FILTER --> NEAR
+    ONLY --> NEAR
+    NEAR --> ASYNC
+    PURGE --> ONLY
+    style LIFECYCLE fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style FORMAT fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style EFFICIENCY fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style DISTRIBUTED fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

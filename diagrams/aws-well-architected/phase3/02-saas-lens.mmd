@@ -1,0 +1,64 @@
+%% title: Lens Reference Architecture — SaaS Multi-Tenant Platform
+%% description: SaaS lens reference architecture showing control plane, tenant onboarding, multi-tenant application plane, isolation models, metering, and tiered operations.
+%% category: WA Phase 3
+flowchart TB
+    classDef control fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef app fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef ops fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+
+    subgraph Control["① SaaS Control Plane"]
+        direction LR
+        Signup["Tenant onboarding<br/>self-service / sales-assisted"]:::control
+        Identity["Tenant identity & SSO<br/>Cognito / IAM Identity Center"]:::control
+        TenantSvc["Tenant service<br/>registry · config · tiers"]:::control
+        Billing["Metering & billing<br/>EventBridge · Kinesis · CUR"]:::control
+    end
+
+    subgraph App["② Multi-Tenant Application Plane"]
+        direction LR
+        Edge["Route 53 + CloudFront + WAF<br/>tenant routing"]:::app
+        APIGW["API Gateway / ALB<br/>JWT + tenant claim validation"]:::app
+        Compute["EKS / ECS / Lambda<br/>pooled or siloed compute"]:::app
+        Integration["SQS / EventBridge / SNS<br/>async tenant workflows"]:::app
+    end
+
+    subgraph Data["③ Tenant Isolation & Data"]
+        direction LR
+        Pool["Pool model<br/>shared DB + tenant_id + RLS"]:::data
+        Bridge["Bridge model<br/>shared compute, per-tenant DB/shard"]:::data
+        Silo["Silo model<br/>dedicated stack / account / KMS key"]:::data
+        Storage["DynamoDB / Aurora / S3<br/>partition strategy + per-tenant KMS"]:::data
+    end
+
+    subgraph Ops["④ SaaS Operations & Governance"]
+        direction LR
+        Tiering["Tiering & noisy-neighbor controls<br/>quotas · throttles · cell isolation"]:::ops
+        Deploy["Staged rollout by tier<br/>feature flags · blue/green"]:::ops
+        Observability["Tenant-aware metrics/logs/traces<br/>per-tenant SLO"]:::ops
+        Security["Tenant isolation tests<br/>IAM boundary · audit logs"]:::ops
+    end
+
+    Signup --> TenantSvc --> Identity
+    TenantSvc --> APIGW
+    Billing --> TenantSvc
+    Edge --> APIGW --> Compute
+    Compute --> Integration
+    Compute --> Pool
+    Compute --> Bridge
+    Compute --> Silo
+    Pool --> Storage
+    Bridge --> Storage
+    Silo --> Storage
+    Integration --> Billing
+    Tiering --> Compute
+    Deploy --> Compute
+    Compute -.-> Observability
+    Storage -.-> Observability
+    Security -.-> Data
+    Security --> Control
+
+    style Control fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style App fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Ops fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px

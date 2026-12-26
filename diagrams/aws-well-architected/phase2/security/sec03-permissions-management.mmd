@@ -1,0 +1,35 @@
+%% title: Permissions Management
+%% description: Least-privilege component identities, centralized policy-based authorization, continuous external-access analysis, and scoped sharing within and beyond the organization.
+%% category: WA Phase 2
+flowchart TB
+    classDef design fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef authz fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef share fill:#fff3e0,stroke:#ef6c00,color:#4a2200,stroke-width:2px
+    subgraph Design["① Least-Privilege Design"]
+        Comp["Distinct Identity per Component<br/>human & machine"]:::design
+        Least["Least-Privilege Policies<br/>Access Analyzer · policy checks"]:::design
+        Bound["Permission Boundaries · SCP<br/>blast-radius limits"]:::design
+        ScopedAccess["Scoped Temporary Access<br/>STS session policies"]:::design
+        Review["Access Reviews<br/>remove unused permissions"]:::design
+    end
+    subgraph Authz["② Centralized Authorization"]
+        Model["Explicit Authorization Model<br/>principal · action · resource · condition"]:::authz
+        Engine["Central Policy Engine<br/>AWS Verified Permissions"]:::authz
+        Policy["Policy as Code<br/>versioned · tested · auditable"]:::authz
+        Decisions["Authorization Decision Log<br/>consistent & traceable"]:::authz
+    end
+    subgraph Share["③ Public, Cross-Account & Third-Party Access"]
+        Public["Public & Cross-Account Analysis<br/>IAM Access Analyzer"]:::share
+        Inventory["Exposure Inventory<br/>public & cross-account resources"]:::share
+        Block["No Public by Default<br/>S3 Block Public Access"]:::share
+        RAM["Org Resource Sharing<br/>AWS RAM · SCP perimeter"]:::share
+        Third["Third-Party Role Trust<br/>external ID · STS sessions"]:::share
+        Revoke["Review & Revocation Cadence<br/>time-bound access"]:::share
+    end
+    Comp --> Least --> Bound --> ScopedAccess
+    Policy --> Model --> Engine --> Decisions
+    Engine -->|consistent decisions| Least
+    Public --> Inventory --> Block
+    Public -->|exposure findings| Review
+    RAM -->|within org perimeter| Third
+    Third -->|audited · revocable| Revoke -->|remove stale trust| Review -->|prune drift| Least

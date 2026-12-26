@@ -1,0 +1,42 @@
+%% title: Enhance Workload Efficiency — SUS03
+%% description: Measure and right-size across compute, storage, and network, flatten demand peaks, choose resource-efficient approaches, and use energy-efficient hardware.
+%% category: WA Phase 2
+flowchart TB
+    classDef measure fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef flatten fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef compute fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef loop fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph MEASURE["Measure and Right-Size Resource Usage"]
+        direction LR
+        METRICS["Continuous efficiency metrics<br/>compute · storage · networking"]:::measure
+        BASELINE["Baseline validation<br/>confirm each optimization"]:::measure
+        DECOM["Right-size and decommission<br/>remove unused resources"]:::measure
+    end
+    subgraph FLATTEN["Flatten Demand Peaks"]
+        direction LR
+        BUFFER["Buffering and queues<br/>absorb spikes"]:::flatten
+        BATCH["Batching and throttling<br/>smooth traffic"]:::flatten
+        STEADY["Smaller steadier fleet<br/>higher utilization"]:::flatten
+    end
+    subgraph COMPUTE["Efficient Computational Approach and Hardware"]
+        direction LR
+        APPROACH["Simplest sufficient approach<br/>avoid over-engineered ML"]:::compute
+        PURPOSE["Purpose-built efficient hardware<br/>Graviton · Inferentia"]:::compute
+        FIT["Match service to component<br/>compute · memory · network mix"]:::compute
+    end
+    subgraph CONTINUOUS["Continuous Improvement"]
+        direction LR
+        REASSESS["Re-baseline as demand changes<br/>optimization never ends"]:::loop
+    end
+    METRICS --> BASELINE --> DECOM
+    DECOM --> STEADY
+    BUFFER --> STEADY
+    BATCH --> STEADY
+    APPROACH --> PURPOSE --> FIT
+    FIT --> REASSESS
+    STEADY --> REASSESS
+    REASSESS -.-> METRICS
+    style MEASURE fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style FLATTEN fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style COMPUTE fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style CONTINUOUS fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

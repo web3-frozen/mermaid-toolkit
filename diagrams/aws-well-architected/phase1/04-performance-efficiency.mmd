@@ -1,0 +1,68 @@
+%% title: Pillar Reference Architecture — Performance Efficiency
+%% description: Performance Efficiency reference architecture covering edge delivery, right compute selection, data stores, async decoupling, and performance testing.
+%% category: WA Phase 1
+flowchart TB
+    classDef edge fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef compute fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef test fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+
+    subgraph Edge["① Edge & Content Delivery"]
+        direction LR
+        R53["Route 53<br/>latency / geo routing"]:::edge
+        CF["CloudFront<br/>cache · compression · HTTP/3"]:::edge
+        GA["Global Accelerator<br/>anycast TCP/UDP"]:::edge
+        APIGW["API Gateway / ALB<br/>caching & throttling"]:::edge
+    end
+
+    subgraph Compute["② Purpose-Built Compute"]
+        direction LR
+        Graviton["Graviton EC2 / EKS<br/>price-performance"]:::compute
+        Serverless["Lambda / Fargate<br/>event-driven burst"]:::compute
+        Batch["AWS Batch / Step Functions<br/>batch & orchestration"]:::compute
+        Autoscale["Auto Scaling<br/>target tracking"]:::compute
+    end
+
+    subgraph Data["③ Data & Storage Selection"]
+        direction LR
+        Cache["ElastiCache / DAX<br/>read acceleration"]:::data
+        Relational["Aurora / RDS<br/>OLTP & read replicas"]:::data
+        NoSQL["DynamoDB<br/>key-value at scale"]:::data
+        Storage["S3 Intelligent-Tiering<br/>EBS gp3 · FSx"]:::data
+    end
+
+    subgraph Async["④ Decoupling & Async"]
+        direction LR
+        Queue["SQS / EventBridge / Kinesis<br/>buffer & stream"]:::compute
+        Stream["Kinesis / MSK<br/>real-time processing"]:::data
+    end
+
+    subgraph Test["⑤ Measure, Test & Improve"]
+        direction LR
+        Telemetry["CloudWatch · X-Ray<br/>RUM · dependency latency"]:::test
+        LoadTest["Load / soak / stress tests"]:::test
+        Experiment["A/B & canary experiments<br/>architectural experiments"]:::test
+    end
+
+    R53 --> CF --> APIGW
+    R53 --> GA --> APIGW
+    APIGW --> Graviton
+    APIGW --> Serverless
+    Graviton --> Autoscale
+    Serverless --> Queue
+    Graviton --> Cache
+    Graviton --> Relational
+    Serverless --> NoSQL
+    Serverless --> Queue
+    Queue --> Stream
+    Relational --> Storage
+    Cache --> Storage
+    Telemetry --> LoadTest --> Experiment
+    Experiment -.->|tune sizing / service choice| Compute
+    Telemetry -.->|identify bottleneck| Data
+
+    style Edge fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Compute fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Async fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Test fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

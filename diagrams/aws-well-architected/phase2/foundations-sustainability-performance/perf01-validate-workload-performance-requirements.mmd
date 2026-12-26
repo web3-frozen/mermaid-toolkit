@@ -1,0 +1,43 @@
+%% title: Validate Workload Performance Requirements — PERF01
+%% description: Trace business objectives to measurable performance requirements, weigh trade-offs, derive percentile-based KPIs, and set owned degradation alerts.
+%% category: WA Phase 2
+flowchart TB
+    classDef biz fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef trade fill:#f3e5f5,stroke:#6a1b9a,color:#2a0a3d,stroke-width:2px
+    classDef kpi fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef alert fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph NEED["Business-Aligned Requirements"]
+        direction LR
+        BIZ["Business objectives<br/>user journeys · SLAs"]:::biz
+        REQ["Measurable requirement<br/>metric · target · condition"]:::biz
+        SCOPE["Per-component targets<br/>avoid one-size-fits-all"]:::biz
+    end
+    subgraph TRADEOFF["Non-Functional Trade-off Analysis"]
+        direction LR
+        WEIGH["Weigh cost · reliability<br/>security · sustainability"]:::trade
+        RECORD["Record reasoning<br/>ADR and revisit triggers"]:::trade
+    end
+    subgraph MEASURE["KPIs and Measurement"]
+        direction LR
+        KPI["Business-oriented KPIs<br/>tied to outcomes"]:::kpi
+        PCT["Percentile metrics<br/>p50 · p95 · p99 · throughput"]:::kpi
+        OWNER["Named owner and cadence<br/>review with stakeholders"]:::kpi
+    end
+    subgraph ALERTS["Degradation Alerts and Tolerances"]
+        direction LR
+        TOL["Tolerance thresholds<br/>early warning before users hurt"]:::alert
+        ALARM["Actionable degradation alerts<br/>runbook and owner"]:::alert
+        REVAL["Periodic revalidation<br/>traffic and priority changes"]:::alert
+    end
+    BIZ --> REQ --> SCOPE
+    REQ --> WEIGH --> RECORD
+    RECORD --> KPI
+    KPI --> PCT
+    PCT --> TOL --> ALARM
+    OWNER --> ALARM
+    ALARM --> REVAL
+    REVAL -.->|update targets| REQ
+    style NEED fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style TRADEOFF fill:#faf1fc,stroke:#6a1b9a,stroke-width:1.5px
+    style MEASURE fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style ALERTS fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

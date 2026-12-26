@@ -1,0 +1,73 @@
+%% title: Pillar Reference Architecture — Reliability
+%% description: Reliability reference architecture covering multi-AZ compute, resilient data, backup/DR, health checks, observability, and reliability testing.
+%% category: WA Phase 1
+flowchart TB
+    classDef edge fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef compute fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef ops fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+
+    subgraph Edge["① Resilient Entry"]
+        direction LR
+        R53["Route 53<br/>health checks + failover"]:::edge
+        CF["CloudFront<br/>global edge"]:::edge
+        WAF["AWS WAF / Shield"]:::edge
+        ALB["ALB / API Gateway<br/>Multi-AZ endpoints"]:::edge
+    end
+
+    subgraph Compute["② Fault-Isolated Compute"]
+        direction LR
+        AZA["Availability Zone A<br/>Auto Scaling / EKS nodes"]:::compute
+        AZB["Availability Zone B<br/>Auto Scaling / EKS nodes"]:::compute
+        Queue["SQS / EventBridge<br/>decoupling + retry + DLQ"]:::compute
+        Step["Step Functions / Workflows<br/>retry & compensation"]:::compute
+    end
+
+    subgraph Data["③ Resilient Data Layer"]
+        direction LR
+        DB["Aurora / RDS Multi-AZ<br/>automated backups"]:::data
+        Cache["ElastiCache Multi-AZ"]:::data
+        S3["S3 versioning + replication<br/>Object Lock for critical data"]:::data
+    end
+
+    subgraph DR["④ Backup, DR & Continuity"]
+        direction LR
+        Backup["AWS Backup<br/>cross-region / cross-account"]:::ops
+        DRRegion["Pilot light / warm standby<br/>secondary Region"]:::ops
+        Runbook["DR runbooks + game days<br/>RTO/RPO validation"]:::ops
+    end
+
+    subgraph Observe["⑤ Monitor & Test Reliability"]
+        direction LR
+        CW["CloudWatch metrics/alarms<br/>SLOs & health checks"]:::ops
+        Synthetics["Synthetic canaries<br/>end-to-end probes"]:::ops
+        Chaos["Chaos / failure injection<br/>fault isolation tests"]:::ops
+    end
+
+    R53 --> CF --> WAF --> ALB
+    ALB --> AZA
+    ALB --> AZB
+    AZA --> DB
+    AZB --> DB
+    AZA --> Cache
+    AZB --> Cache
+    AZA --> Queue
+    AZB --> Queue
+    AZA --> S3
+    AZB --> S3
+    Queue --> Step
+    DB --> Backup
+    S3 --> Backup
+    Backup --> DRRegion
+    DRRegion --> Runbook
+    CW --> Synthetics --> Chaos
+    CW -.->|alerts / auto scaling| Compute
+    Chaos -.->|findings| Runbook
+    AZA -.-> CW
+    AZB -.-> CW
+
+    style Edge fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Compute fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style DR fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Observe fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

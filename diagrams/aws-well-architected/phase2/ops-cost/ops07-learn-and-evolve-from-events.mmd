@@ -1,0 +1,36 @@
+%% title: OPS07 — Learn and Evolve from Events
+%% description: Blameless post-incident analysis, prioritized tracked improvements, and a searchable knowledge management loop.
+%% category: WA Phase 2
+flowchart TB
+    classDef event fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef review fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef improve fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef know fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Event["① Event & Evidence"]
+        Incident["Customer-impacting event"]:::event
+        NearMiss["Near misses & partial failures<br/>internal metrics may miss"]:::event
+        Evidence["Evidence & timeline<br/>logs · metrics · actions"]:::event
+        Metric["Ops metrics & trends"]:::event
+    end
+    subgraph PIR["② Blameless Post-Incident Analysis"]
+        Template["Standard blameless template<br/>multiple contributing factors"]:::review
+        Review["Blameless review<br/>contributing factors"]:::review
+        Shared["Shared across teams"]:::review
+        Actions["Corrective actions<br/>named owner · due date"]:::review
+    end
+    subgraph Improve["③ Prioritize & Implement"]
+        Trend["Cross-team trend analysis"]:::improve
+        Priority["Prioritize by cost · risk · CX"]:::improve
+        Backlog["Improvement backlog<br/>runbook · code · architecture"]:::improve
+        Verify["Verify outcome<br/>measure improvement"]:::improve
+    end
+    subgraph Knowledge["④ Knowledge Management"]
+        KB["Searchable knowledge base"]:::know
+        Cadence["Ownership + review cadence"]:::know
+        Train["Share lessons<br/>training · playbooks"]:::know
+    end
+    Incident --> Evidence; NearMiss --> Review; Metric --> Review; Template --> Review
+    Evidence --> Review --> Shared --> Trend --> Priority --> Backlog --> Verify
+    Verify -.-> Metric
+    Actions --> KB --> Cadence --> Train; Review --> Actions
+    Train -.-> Review; Backlog -.-> KB

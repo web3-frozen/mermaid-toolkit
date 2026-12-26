@@ -1,0 +1,35 @@
+%% title: Securely Operate Your Workload
+%% description: Multi-account governance, validated control objectives, shared security capabilities, threat modeling, and automated guardrails across the workload lifecycle.
+%% category: WA Phase 2
+flowchart TB
+    classDef gov fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef ctrl fill:#e8eaf6,stroke:#283593,color:#111742,stroke-width:2px
+    classDef auto fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    subgraph Gov["① Account & Shared Security Foundation"]
+        LandZone["AWS Control Tower<br/>Landing Zone"]:::gov
+        Accts["Separate Workload Accounts<br/>OU structure"]:::gov
+        Guard["SCP · RCP<br/>preventive guardrails"]:::gov
+        LogAcct["Log Archive · Security Tooling<br/>isolated accounts"]:::gov
+    end
+    subgraph Ctrl["② Control Objectives & Threat Modeling"]
+        Obj["Control Objectives<br/>compliance + threat model"]:::ctrl
+        Val["AWS Config · Audit Manager · Security Hub<br/>continuous validation"]:::ctrl
+        TM["Threat Model per Workload<br/>prioritized mitigations"]:::ctrl
+        Evidence["Compliance Evidence<br/>audit-ready reports"]:::ctrl
+    end
+    subgraph Auto["③ Shared Capabilities & Automation"]
+        SharedLog["Central Logging<br/>CloudTrail · Config"]:::auto
+        Identity["Central Identity<br/>IAM Identity Center"]:::auto
+        Detection["Central Detection<br/>GuardDuty · Security Hub"]:::auto
+        NetInspect["Central Network Inspection<br/>Network Firewall"]:::auto
+        IaC["IaC Pipeline<br/>security controls as code"]:::auto
+        Team["Workload Team<br/>workload-specific controls"]:::auto
+        Watch["Threat & Service Watch<br/>re-evaluate controls"]:::auto
+    end
+    LandZone --> Accts --> Guard
+    LandZone --> LogAcct --> SharedLog --> Detection
+    Obj <-->|validate · gap findings| Val
+    Watch -->|new threats + features| TM -->|prioritized mitigations| IaC
+    Val --> Evidence & Team
+    IaC -->|deploy standard controls| Team
+    SharedLog & Identity & Detection & NetInspect -.->|inherited by| Team

@@ -1,0 +1,37 @@
+%% title: Protecting Networks
+%% description: Layered network boundaries, least-privilege traffic flows, inspection-based protection with threat intelligence, and automated network guardrails across accounts.
+%% category: WA Phase 2
+flowchart TB
+    classDef layer fill:#e8eaf6,stroke:#283593,color:#111742,stroke-width:2px
+    classDef inspect fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef auto fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph Layers["① Layered Network Design"]
+        Edge["Public Edge Layer<br/>CloudFront · WAF · ALB"]:::layer
+        App["Private Application Layer<br/>private subnets"]:::layer
+        Data["Data Layer<br/>isolated subnets"]:::layer
+        Endpoint["VPC Endpoints · PrivateLink<br/>private service access"]:::layer
+    end
+    subgraph Flow["② Flow Control & Inspection"]
+        SG["Security Groups · NACLs<br/>required flows only"]:::inspect
+        Egress["Egress Control<br/>NAT · DNS Firewall"]:::inspect
+        TGW["Transit Gateway<br/>segmented routing"]:::inspect
+        NFW["AWS Network Firewall<br/>IDS/IPS + threat intel"]:::inspect
+        Logs["VPC Flow Logs<br/>GuardDuty traffic visibility"]:::inspect
+        CentralLog["Central Network Logs<br/>org-wide visibility"]:::inspect
+    end
+    subgraph Auto["③ Automation & Ownership"]
+        Owner["Central vs Workload Ownership<br/>standardized guardrails"]:::auto
+        IaC["IaC Network Templates<br/>version-controlled"]:::auto
+        Pipeline["Validation Pipeline<br/>policy checks before deploy"]:::auto
+        FirewallMgr["AWS Firewall Manager<br/>org-wide policies"]:::auto
+        Config["AWS Config<br/>drift detection"]:::auto
+    end
+    Edge -->|filtered ingress| App --> SG
+    SG --> Data
+    App --> Endpoint -->|private access| Data
+    App --> Egress
+    App --> TGW --> NFW --> Data
+    App & Data --> Logs --> CentralLog
+    Owner --> IaC --> Pipeline -->|validated deploy| TGW & NFW
+    FirewallMgr -->|org-wide rules| NFW
+    Config -.->|drift alert| IaC

@@ -1,0 +1,37 @@
+%% title: Identity Management
+%% description: Principal inventory, centralized identity providers, temporary credentials, secure secrets, and continuous credential auditing for people, machines, and AI agents.
+%% category: WA Phase 2
+flowchart TB
+    classDef principal fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef idp fill:#e8eaf6,stroke:#283593,color:#111742,stroke-width:2px
+    classDef cred fill:#e8f5e9,stroke:#2e7d32,color:#1b3a20,stroke-width:2px
+    subgraph Who["① Identify Principals & Use Cases"]
+        Users["Workforce & External Users<br/>sensitivity-based auth"]:::principal
+        Partners["Partner Systems<br/>external federation"]:::principal
+        Machines["Service Accounts & Devices<br/>machine identity"]:::principal
+        Devices["Devices & Edge Fleets<br/>x509 · fleet provisioning"]:::principal
+        Agents["AI Agents & Automated Workflows<br/>delegated sessions"]:::principal
+    end
+    subgraph IdP["② Central Identity & Credentials"]
+        Core["Central Identity Provider<br/>SAML · OIDC · SCIM"]:::idp
+        SSO["IAM Identity Center<br/>workforce SSO + MFA"]:::idp
+        Fed["Workload Identity Federation<br/>IAM Roles · OIDC"]:::idp
+        Temp["Temporary Credentials<br/>STS · IRSA · Pod Identity"]:::cred
+        Secrets["AWS Secrets Manager<br/>encrypted · scoped · audited"]:::cred
+    end
+    subgraph Gov["③ Audit, Rotation & Lifecycle"]
+        Audit["Credential Audit<br/>reviews · unused cleanup"]:::idp
+        MFA["Strong Authentication<br/>MFA enforced continuously"]:::idp
+        Rotate["Periodic Rotation<br/>remaining long-term secrets"]:::cred
+        Scan["Secret Scanning<br/>keep secrets out of code"]:::cred
+        Trail["AWS CloudTrail<br/>identity activity evidence"]:::idp
+    end
+    Users & Partners --> Core
+    Machines & Devices --> Fed
+    Agents -->|scoped · time-bound delegation| Fed
+    Core --> SSO & Fed
+    SSO & Fed --> Temp
+    Secrets & Trail --> Audit
+    Audit -->|remove unused · rotate| Rotate
+    Scan -.->|alerts on leaks| Rotate
+    MFA -.->|enforce| SSO

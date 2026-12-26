@@ -1,0 +1,61 @@
+%% title: Lens Reference Architecture — Government
+%% description: Government lens reference architecture covering citizen/agency portals, sovereign identity, secure data, open data APIs, case management, compliance audit, and resilient multi-region delivery.
+%% category: WA Phase 3
+flowchart TB
+    classDef access fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef svc fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef gov fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef sec fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+
+    subgraph Access["① Citizen & Agency Access"]
+        direction LR
+        Citizens["Citizen portal / mobile"]:::access
+        Agencies["Agency / partner systems"]:::access
+        Edge["CloudFront + WAF + Shield"]:::access
+        Identity["Citizen identity<br/>Cognito / government IdP<br/>MFA + federation"]:::access
+    end
+
+    subgraph Services["② Government Digital Services"]
+        direction LR
+        Portal["Portal / case management<br/>EKS / ECS / Lambda"]:::svc
+        Workflow["Benefit / permit workflows<br/>Step Functions · EventBridge"]:::svc
+        OpenData["Open data APIs<br/>API Gateway · S3"]:::svc
+        Notify["Citizen notifications<br/>SES · SNS · Pinpoint"]:::svc
+    end
+
+    subgraph Data["③ Sovereign & Classified Data"]
+        direction LR
+        Landing["Secure landing zone<br/>dedicated accounts / OU"]:::data
+        DataStore["Encrypted data stores<br/>Aurora · DynamoDB · S3"]:::data
+        Records["Records & archive<br/>S3 Object Lock · Glacier"]:::data
+        Analytics["Policy & program analytics<br/>Glue · Athena · QuickSight"]:::data
+    end
+
+    subgraph Governance["④ Governance, Compliance & Resilience"]
+        direction LR
+        Control["Control Tower + Config<br/>Audit Manager · compliance evidence"]:::gov
+        Network["Private network / VPC endpoints<br/>central egress inspection"]:::gov
+        DR["Multi-AZ + region DR<br/>backup & continuity plan"]:::gov
+        Security["GuardDuty · Security Hub<br/>Macie · Detective · SIEM"]:::sec
+    end
+
+    Citizens --> Edge
+    Agencies --> Edge
+    Edge --> Identity --> Portal
+    Edge --> Portal
+    Portal --> Workflow --> DataStore
+    Portal --> OpenData --> Landing
+    Workflow --> Notify
+    Landing --> DataStore --> Records
+    DataStore --> Analytics
+    Control -.-> Services
+    Network -.-> Services
+    DR -.-> Data
+    Security -.-> Services
+    Security -.-> Data
+
+    style Access fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Services fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Data fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Governance fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px

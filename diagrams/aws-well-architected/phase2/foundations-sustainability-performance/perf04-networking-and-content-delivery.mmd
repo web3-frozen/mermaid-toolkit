@@ -1,0 +1,42 @@
+%% title: Networking and Content Delivery for Performance — PERF04
+%% description: Document network requirements, choose connectivity and protocols deliberately, distribute traffic, place workloads near users and data, and tune from telemetry.
+%% category: WA Phase 2
+flowchart TB
+    classDef req fill:#e8eaf6,stroke:#283593,color:#1a237e,stroke-width:2px
+    classDef path fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px
+    classDef edge fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px
+    classDef tune fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    subgraph REQS["Network Requirements and Placement"]
+        direction LR
+        REQ["Documented network requirements<br/>latency · bandwidth · jitter · throughput"]:::req
+        LOC["Placement choice<br/>Region · AZ close to users and data"]:::req
+    end
+    subgraph CONNECT["Connectivity, Load Balancing, and Protocols"]
+        direction LR
+        DED["Dedicated connectivity<br/>Direct Connect or VPN"]:::path
+        LB["Load balancing<br/>distribute and offload TLS"]:::path
+        PROTO["Protocol selection<br/>HTTP/2 · HTTP/3 · gRPC · TCP"]:::path
+    end
+    subgraph DELIVERY["Edge Delivery and Caching"]
+        direction LR
+        CDN["CloudFront and Global Accelerator<br/>edge caching and global entry"]:::edge
+        TGW["Transit Gateway tuning<br/>measured paths and MTU"]:::edge
+    end
+    subgraph OBSERVE["Measure and Tune Network Configuration"]
+        direction LR
+        TELEM["Network telemetry<br/>VPC Flow Logs · latency metrics"]:::tune
+        TUNE["Tune from metrics<br/>separate network vs app causes"]:::tune
+    end
+    REQ --> LOC
+    REQ --> DED --> LB
+    LOC --> CDN
+    LB --> CDN
+    PROTO --> LB
+    CDN --> TELEM
+    TGW --> TELEM
+    TELEM --> TUNE
+    TUNE -.->|iterate configuration| CONNECT
+    style REQS fill:#f3f4fb,stroke:#283593,stroke-width:1.5px
+    style CONNECT fill:#f1f8fd,stroke:#1565c0,stroke-width:1.5px
+    style DELIVERY fill:#f3fbf4,stroke:#2e7d32,stroke-width:1.5px
+    style OBSERVE fill:#fff8f0,stroke:#ef6c00,stroke-width:1.5px

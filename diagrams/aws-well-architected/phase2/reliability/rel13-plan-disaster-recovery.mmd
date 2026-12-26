@@ -1,0 +1,36 @@
+%% title: Plan and Test Disaster Recovery
+%% description: Derive RTO and RPO from business impact, select a cost-appropriate DR strategy, maintain parity, and automate tested failover.
+%% category: WA Phase 2
+flowchart TB
+    classDef plan fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef strategy fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+    classDef execute fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    subgraph Objectives["① 復原目標"]
+        BIA["Business impact<br/>analysis"]:::plan
+        RTO["Recovery time<br/>objective RTO"]:::plan
+        RPO["Recovery point<br/>objective RPO"]:::plan
+        Reg["Regulatory and<br/>contractual obligations"]:::plan
+    end
+    subgraph Strategy["② 復原策略與準備"]
+        Options["Backup restore<br/>pilot light warm standby<br/>active-active"]:::strategy
+        Select["Strategy meets RTO<br/>RPO at accepted cost"]:::strategy
+        Replicate["Cross-Region data<br/>replication"]:::strategy
+        Parity["Recovery site config<br/>parity and drift check"]:::strategy
+        Capacity["Pre-provisioned<br/>recovery capacity"]:::strategy
+    end
+    subgraph Execute["③ 測試與自動化"]
+        IaC["Infrastructure as Code<br/>for recovery site"]:::execute
+        Orchestrate["Automated recovery<br/>orchestration"]:::execute
+        Runbook["DR runbook and<br/>decision criteria"]:::execute
+        Abort["Human approval and<br/>abort control"]:::execute
+        Test["Regular failover test<br/>including production"]:::execute
+        Validate["Validate against<br/>target RTO and RPO"]:::execute
+    end
+    BIA --> RTO --> RPO --> Select
+    Reg --> RTO
+    Options --> Select
+    Select --> Replicate --> Parity --> Capacity --> IaC --> Orchestrate
+    Orchestrate --> Test --> Validate
+    Validate --> Select
+    Abort --> Orchestrate
+    Runbook --> Orchestrate

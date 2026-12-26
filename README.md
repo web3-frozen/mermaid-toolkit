@@ -24,6 +24,10 @@ diagrams/
   examples/    Complete worked examples (AWS Enterprise Landing Zone, etc.)
   templates/   Reusable C4, architecture-beta, flowchart, sequence, ERD,
                state, timeline, gantt, and mindmap templates
+  aws-well-architected/
+    phase1/    Framework overview + six pillar reference architectures (7)
+    phase2/    Cloud Foundations + OPS/SEC/REL/PERF/COST/SUS questions (57)
+    phase3/    All 15 official Lens reference architectures (15)
                Every .mmd requires a sibling .md architecture explanation
 scripts/
   render.mjs   Runs mmdc, renders SVG/PNG, copies sources, and builds
@@ -80,6 +84,17 @@ See `diagrams/examples/aws-landing-zone-enterprise.mmd` for an AWS multi-account
 Enterprise Landing Zone reference architecture covering Control Tower,
 Organizations/SCPs, IAM Identity Center, Security/Log Archive OUs, centralized
 network inspection, shared services, isolated workloads, and guardrails.
+
+## AWS Well-Architected coverage
+
+The gallery includes 79 original Mermaid reference architectures covering:
+
+- Phase 1: framework overview + six pillar reference architectures
+- Phase 2: Cloud Foundations (7) + all framework questions (OPS 7, SEC 11, REL 13, PERF 5, COST 10, SUS 4)
+- Phase 3: one reference architecture per official Well-Architected Lens (15)
+
+See `docs/aws-well-architected-coverage.md` for the full mapping and official sources.
+These are original diagrams based on public AWS guidance, not official AWS artwork.
 
 ## Credits
 
