@@ -1,0 +1,22 @@
+%% title: C4 Deployment
+%% description: Deployment view template with a cloud region, two availability zones, Kubernetes clusters, and a Multi-AZ database.
+C4Deployment
+    title Deployment Diagram - Production
+    Deployment_Node(cloud, "Cloud Region", "Primary region") {
+        Deployment_Node(az1, "Availability Zone A") {
+            Deployment_Node(k8s1, "Kubernetes Cluster") {
+                Container(api1, "Portal API", "Go", "3 replicas")
+                Container(spa1, "Web SPA", "Static", "CDN origin")
+            }
+        }
+        Deployment_Node(az2, "Availability Zone B") {
+            Deployment_Node(k8s2, "Kubernetes Cluster") {
+                Container(api2, "Portal API", "Go", "3 replicas")
+            }
+        }
+        Deployment_Node(data, "Data Subnet") {
+            ContainerDb(db, "PostgreSQL HA", "Managed service", "Multi-AZ")
+        }
+    }
+    Rel(api1, db, "SQL/TLS")
+    Rel(api2, db, "SQL/TLS")

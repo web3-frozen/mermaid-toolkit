@@ -1,0 +1,18 @@
+%% title: Delivery Plan (Gantt)
+%% description: Gantt template for a phased architecture delivery plan with milestones and dependencies.
+gantt
+    title Enterprise Landing Zone Delivery Plan
+    dateFormat  YYYY-MM-DD
+    axisFormat  %m/%d
+    section Foundation
+    Discovery & guardrail design      :done, a1, 2026-01-05, 10d
+    Organization & OU structure       :active, a2, after a1, 5d
+    Identity (SSO + SCIM)             :a3, after a2, 8d
+    section Network & Security
+    Transit network & DNS             :n1, after a2, 10d
+    Central logging & security        :s1, after a2, 9d
+    Network firewall & egress         :n2, after n1, 5d
+    section Workloads
+    Landing zone acceptance           :milestone, m1, after n2, 0d
+    Wave 1 workload onboarding        :w1, after m1, 12d
+    Wave 2 workload onboarding        :w2, after w1, 15d

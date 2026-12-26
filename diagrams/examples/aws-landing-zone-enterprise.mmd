@@ -1,0 +1,117 @@
+%% title: AWS Enterprise Landing Zone (Best Practice)
+%% description: Multi-account AWS Landing Zone with Control Tower, OU guardrails, centralized identity and security, hub-and-spoke Transit Gateway networking, shared services, and isolated workload accounts.
+%% category: Example
+flowchart TB
+    classDef govern fill:#f3e5f5,stroke:#6a1b9a,color:#25102f,stroke-width:2px
+    classDef identity fill:#e0f7fa,stroke:#00838f,color:#00363a,stroke-width:2px
+    classDef security fill:#ffebee,stroke:#b71c1c,color:#3b0a0a,stroke-width:2px
+    classDef network fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a,stroke-width:2px
+    classDef shared fill:#fff8e1,stroke:#f9a825,color:#3e2723,stroke-width:2px
+    classDef workload fill:#e8f5e9,stroke:#2e7d32,color:#102a14,stroke-width:2px
+    classDef guardrail fill:#eceff1,stroke:#455a64,color:#1c262b,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b,stroke-width:2px
+
+    subgraph External["External & On-premises"]
+        direction LR
+        Users(["Users & Partners"]):::external
+        OnPrem(["On-premises & Branch Offices"]):::external
+    end
+
+    subgraph Org["Governance & Identity - Management Account"]
+        direction LR
+        IdP["Enterprise IdP<br/>Entra ID / Okta"]:::identity
+        SSO["IAM Identity Center<br/>SSO + SCIM + Permission Sets"]:::identity
+        CT["AWS Control Tower<br/>Landing Zone + Account Factory"]:::govern
+        ORGS["AWS Organizations<br/>OUs + SCPs + RCPs + Tag Policies"]:::govern
+        AFT["Account Factory for Terraform<br/>or Service Catalog"]:::govern
+        IAC["Central IaC<br/>CloudFormation StackSets / Terraform"]:::govern
+    end
+
+    subgraph Controls["Guardrails Enforced Across All OUs"]
+        direction LR
+        Preventive["Preventive<br/>SCPs · RCPs · region lock<br/>block public S3 · IMDSv1 deny"]:::guardrail
+        Detective["Detective<br/>AWS Config Rules · Security Hub<br/>GuardDuty · Access Analyzer"]:::guardrail
+        DataPerimeter["Data Perimeter<br/>KMS · S3 Block Public Access<br/>PrivateLink + VPC endpoints"]:::guardrail
+        FinOps["FinOps & Tagging<br/>Cost allocation · showback"]:::guardrail
+        Resilience["Resilience & DR<br/>Multi-AZ · AWS Backup<br/>cross-region runbooks"]:::guardrail
+    end
+
+    subgraph Security["Security OU - Log Archive & Audit Accounts"]
+        direction LR
+        LogArchive["Log Archive Account<br/>Org CloudTrail · S3 Object Lock"]:::security
+        Audit["Audit Account<br/>GuardDuty · Security Hub · Config<br/>Macie · Inspector delegated admin"]:::security
+        KMS["KMS Multi-Region Keys<br/>Org-wide encryption"]:::security
+        Backup["AWS Backup Vault<br/>Cross-account + cross-region copies"]:::security
+        SIEM["Security Lake + SIEM / SOAR<br/>Central alerting & response"]:::security
+    end
+
+    subgraph Network["Infrastructure OU - Network Hub & Shared Services"]
+        direction LR
+        TGW["AWS Transit Gateway<br/>Hub-and-spoke routing"]:::network
+        NFW["AWS Network Firewall<br/>Inspection VPC"]:::network
+        R53["Route 53 Resolver<br/>Private DNS + DNS Firewall"]:::network
+        DX["Direct Connect / VPN<br/>On-premises path"]:::network
+        AD["Managed AD / DNS / NTP"]:::shared
+        Registry["Artifact Registry<br/>ECR + CodeArtifact"]:::shared
+        CICD["Central CI/CD<br/>GitHub Actions OIDC / CodePipeline"]:::shared
+    end
+
+    subgraph Workloads["Workloads OU - Account per Workload & Environment"]
+        direction LR
+        subgraph Prod["Prod OU"]
+            ProdVPC["Production VPCs<br/>Multi-AZ private subnets + endpoints"]:::workload
+            ProdApp["EKS / ECS / RDS / Lambda<br/>Blue-green + autoscaling"]:::workload
+        end
+        subgraph NonProd["Non-Prod OU"]
+            NonProdVPC["Dev / Test VPCs<br/>Private subnets + endpoints"]:::workload
+            NonProdApp["EKS / ECS / Lambda<br/>Sandbox + Staging"]:::workload
+        end
+    end
+
+    Users -->|HTTPS via CloudFront + WAF| ProdVPC
+    OnPrem -->|DX / VPN| DX
+    DX --> TGW
+    TGW --> NFW
+    NFW -->|inspected ingress + egress| ProdVPC
+    NFW -->|inspected ingress + egress| NonProdVPC
+    TGW --> R53
+
+    IdP -->|SAML + SCIM| SSO
+    CT --> ORGS
+    CT --> AFT
+    AFT -->|account vending| ProdVPC
+    AFT -->|account vending| NonProdVPC
+    IAC -->|baseline + guardrails| CT
+    IAC -->|hub network| TGW
+    IAC -->|pipelines| CICD
+    ORGS -->|applies to all OUs| Preventive
+
+    SSO -->|permission sets| ProdApp
+    SSO -->|permission sets| NonProdApp
+    CICD -->|OIDC short-lived credentials| ProdApp
+    CICD -->|OIDC short-lived credentials| NonProdApp
+    CICD --> Registry
+    AD -.-> NonProdApp
+
+    ProdVPC --> ProdApp
+    NonProdVPC --> NonProdApp
+    ProdApp -->|AWS Backup| Backup
+    ProdApp -.->|telemetry + flow logs| LogArchive
+    NonProdApp -.->|telemetry + flow logs| LogArchive
+
+    ORGS -->|org trail + config| LogArchive
+    LogArchive --> SIEM
+    Audit --> SIEM
+    KMS -.->|encrypts| LogArchive
+    KMS -.->|encrypts| Backup
+    Audit -.->|findings| Detective
+    LogArchive -.-> DataPerimeter
+
+    style External fill:#fffaf3,stroke:#ef6c00,stroke-width:1.5px
+    style Org fill:#faf5fd,stroke:#6a1b9a,stroke-width:1.5px
+    style Controls fill:#f8fafb,stroke:#455a64,stroke-width:1.5px
+    style Security fill:#fff5f5,stroke:#b71c1c,stroke-width:1.5px
+    style Network fill:#f4f9ff,stroke:#1565c0,stroke-width:1.5px
+    style Workloads fill:#f4fbf5,stroke:#2e7d32,stroke-width:1.5px
+    style Prod fill:#eef8ef,stroke:#2e7d32,stroke-width:1px
+    style NonProd fill:#eef8ef,stroke:#2e7d32,stroke-width:1px

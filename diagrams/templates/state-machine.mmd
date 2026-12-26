@@ -1,0 +1,16 @@
+%% title: State Machine - Order Lifecycle
+%% description: State diagram template for an order lifecycle with fulfilment, cancellation, return, and refund paths.
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> PendingPayment: submit
+    PendingPayment --> Paid: payment captured
+    PendingPayment --> Cancelled: timeout / declined
+    Paid --> Fulfilling: warehouse accepts
+    Fulfilling --> Shipped: handoff to carrier
+    Shipped --> Delivered: delivery confirmed
+    Shipped --> Returned: delivery failed
+    Delivered --> [*]
+    Cancelled --> [*]
+    Returned --> Refunded: refund approved
+    Refunded --> [*]
+    Paid --> Refunded: cancel before fulfilment

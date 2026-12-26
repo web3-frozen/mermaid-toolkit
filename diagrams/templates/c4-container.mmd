@@ -1,0 +1,22 @@
+%% title: C4 Container
+%% description: Level 2 C4 container view of a web application with API, worker, cache, database, and message broker.
+C4Container
+    title Container Diagram - Customer Portal
+    Person(user, "User", "Customer or support agent")
+    System_Boundary(portal, "Customer Portal") {
+        Container(spa, "Web SPA", "React", "Browser UI")
+        Container(api, "API Gateway + BFF", "Go", "REST/GraphQL APIs")
+        Container(worker, "Async Worker", "Python", "Jobs and event consumers")
+        ContainerDb(db, "Primary Database", "PostgreSQL", "Transactional data")
+        ContainerDb(cache, "Cache", "Redis", "Sessions and read cache")
+        ContainerQueue(queue, "Event Bus", "Kafka", "Domain events")
+    }
+    System_Ext(idp, "Identity Provider", "OIDC")
+    Rel(user, spa, "Uses", "HTTPS")
+    Rel(spa, api, "Calls", "HTTPS/JSON")
+    Rel(api, idp, "Validates tokens", "OIDC/JWKS")
+    Rel(api, db, "Reads/writes", "SQL/TLS")
+    Rel(api, cache, "Reads/writes", "RESP/TLS")
+    Rel(api, queue, "Publishes events", "Kafka/TLS")
+    Rel(worker, queue, "Consumes events", "Kafka/TLS")
+    Rel(worker, db, "Updates records", "SQL/TLS")

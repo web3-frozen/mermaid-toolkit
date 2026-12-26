@@ -1,0 +1,30 @@
+%% title: Request Flow Sequence
+%% description: Sequence diagram template for an authenticated API request with caching, persistence, and async events.
+sequenceDiagram
+    autonumber
+    actor User
+    participant SPA as Web SPA
+    participant IdP as Identity Provider
+    participant GW as API Gateway
+    participant API as Orders API
+    participant Cache as Redis
+    participant DB as PostgreSQL
+    participant Bus as Event Bus
+    User->>SPA: Submit order
+    SPA->>IdP: Authenticate (OIDC PKCE)
+    IdP-->>SPA: Access token
+    SPA->>GW: POST /orders + Bearer token
+    GW->>GW: Validate JWT, rate limit, WAF
+    GW->>API: Forward request
+    API->>Cache: Read idempotency key
+    alt First request
+        API->>DB: Insert order (transaction)
+        DB-->>API: Committed
+        API->>Bus: Publish OrderCreated
+        API-->>GW: 201 Created
+    else Retry
+        Cache-->>API: Cached response
+        API-->>GW: 200 OK
+    end
+    GW-->>SPA: Response
+    SPA-->>User: Confirmation

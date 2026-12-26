@@ -1,0 +1,15 @@
+{
+  "name": "mermaid-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted Mermaid toolkit: diagram templates, rendered gallery, and custom Mermaid Live Editor image build.",
+  "scripts": {
+    "render": "node scripts/render.mjs",
+    "validate": "node scripts/render.mjs --validate-only",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}

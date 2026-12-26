@@ -1,0 +1,20 @@
+%% title: C4 Component
+%% description: Level 3 C4 component view inside the API container with routing, authorization, domain modules, and an outbox publisher.
+C4Component
+    title Component Diagram - Portal API
+    Container_Boundary(api, "API Gateway + BFF") {
+        Component(router, "HTTP Router", "Go / chi", "Routes, middleware, validation")
+        Component(authz, "Authorization", "Policy engine", "Fine-grained access control")
+        Component(orders, "Orders Module", "Go", "Order lifecycle and pricing")
+        Component(accounts, "Accounts Module", "Go", "Profiles and preferences")
+        Component(outbox, "Outbox Publisher", "Go", "Reliable event publication")
+    }
+    ContainerDb(db, "PostgreSQL", "Primary data store")
+    ContainerQueue(bus, "Kafka", "Domain events")
+    Rel(router, authz, "Authorizes each request")
+    Rel(router, orders, "Delegates /orders")
+    Rel(router, accounts, "Delegates /accounts")
+    Rel(orders, db, "Reads/writes", "SQL/TLS")
+    Rel(accounts, db, "Reads/writes", "SQL/TLS")
+    Rel(orders, outbox, "Writes outbox rows")
+    Rel(outbox, bus, "Publishes events", "Kafka/TLS")

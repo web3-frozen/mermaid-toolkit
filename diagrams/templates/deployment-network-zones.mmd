@@ -1,0 +1,44 @@
+%% title: Deployment & Network Zones
+%% description: Network segmentation template with public edge, private application, isolated data, and management zones.
+flowchart LR
+    subgraph Internet["Untrusted Network"]
+        Client[Client Browser / API Consumer]
+        Attacker[Untrusted Traffic]
+    end
+    subgraph DMZ["Public / DMZ Zone"]
+        WAF[WAF + CDN]
+        LB[Public Load Balancer]
+        Bastion[Bastion / Zero Trust Access]
+    end
+    subgraph PrivApp["Private Application Zone"]
+        App[Application Pods / Autoscaling Group]
+        IdP[Internal Identity / Secrets]
+    end
+    subgraph DataZone["Isolated Data Zone"]
+        DB[(Encrypted Database)]
+        Cache[(Cache)]
+        Backup[(Backup Vault)]
+    end
+    subgraph Mgmt["Management Zone"]
+        Obs[Observability]
+        CICD[CI/CD with OIDC]
+        SIEM[SIEM / Audit Logs]
+    end
+    Client --> WAF --> LB --> App
+    Attacker -.->|blocked| WAF
+    App --> IdP
+    App --> DB
+    App --> Cache
+    DB --> Backup
+    CICD -.->|deploy| App
+    Bastion -.->|break-glass| App
+    App -.->|logs/metrics| Obs
+    Obs --> SIEM
+    classDef public fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+    classDef private fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14
+    classDef mgmt fill:#f3e5f5,stroke:#6a1b9a,color:#25102f
+    class WAF,LB,Bastion public
+    class App,IdP private
+    class DB,Cache,Backup data
+    class Obs,CICD,SIEM mgmt

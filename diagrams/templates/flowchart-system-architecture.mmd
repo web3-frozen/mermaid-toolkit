@@ -1,0 +1,54 @@
+%% title: Layered System Architecture
+%% description: End-to-end layered architecture flowchart with clients, edge, services, data, and platform controls.
+flowchart TB
+    subgraph Clients["Clients"]
+        U[Web / Mobile Users]
+        P[Partner APIs]
+    end
+    subgraph Edge["Edge & Security"]
+        CDN[CDN / WAF]
+        APIGW[API Gateway]
+        IDP[Identity Provider]
+    end
+    subgraph App["Application Services"]
+        BFF[BFF / Web API]
+        SVC1[Orders Service]
+        SVC2[Accounts Service]
+        WRK[Async Workers]
+        BUS[[Event Bus]]
+    end
+    subgraph Data["Data Layer"]
+        DB[(Primary Database)]
+        CACHE[(Redis Cache)]
+        OBJ[(Object Storage / Data Lake)]
+    end
+    subgraph Ops["Platform & Observability"]
+        OBS[Logs / Metrics / Traces]
+        CI[CI/CD & IaC]
+        SEC[SIEM / CSPM]
+    end
+    U --> CDN --> APIGW
+    P --> APIGW
+    APIGW --> IDP
+    APIGW --> BFF
+    BFF --> SVC1
+    BFF --> SVC2
+    SVC1 --> DB
+    SVC1 --> CACHE
+    SVC1 --> BUS
+    SVC2 --> DB
+    WRK --> BUS
+    WRK --> DB
+    WRK --> OBJ
+    BFF -.->|telemetry| OBS
+    SVC1 -.->|telemetry| OBS
+    CI -.->|deploys| BFF
+    SEC -.->|monitors| OBS
+    classDef edge fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+    classDef app fill:#e3f2fd,stroke:#1565c0,color:#0d1b2a
+    classDef data fill:#e8f5e9,stroke:#2e7d32,color:#102a14
+    classDef ops fill:#f3e5f5,stroke:#6a1b9a,color:#25102f
+    class CDN,APIGW,IDP edge
+    class BFF,SVC1,SVC2,WRK,BUS app
+    class DB,CACHE,OBJ data
+    class OBS,CI,SEC ops

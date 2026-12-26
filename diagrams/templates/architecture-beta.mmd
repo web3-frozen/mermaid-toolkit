@@ -1,0 +1,21 @@
+%% title: Architecture Beta Topology
+%% description: Mermaid architecture-beta template showing edge, platform, and data groups with service connections.
+architecture-beta
+    group edge(cloud)[Edge Network]
+    group platform(cloud)[Platform]
+    group data(cloud)[Data Layer]
+
+    service users(internet)[Users] in edge
+    service waf(server)[WAF / CDN] in edge
+    service api(server)[API Service] in platform
+    service worker(server)[Async Worker] in platform
+    service cache(database)[Redis Cache] in data
+    service db(database)[PostgreSQL] in data
+    service bucket(disk)[Object Storage] in data
+
+    users:R -- L:waf
+    waf:R -- L:api
+    api:R -- L:db
+    api:B -- T:cache
+    api:R -- L:worker
+    worker:B -- T:bucket

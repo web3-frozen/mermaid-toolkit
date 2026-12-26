@@ -1,0 +1,15 @@
+%% title: C4 System Context
+%% description: Level 1 C4 context view showing users, the system in scope, and external dependencies.
+C4Context
+    title System Context - Customer Portal
+    Person(customer, "Customer", "End user interacting with the portal")
+    Person(support, "Support Agent", "Resolves customer requests")
+    System(portal, "Customer Portal", "Web and mobile portal for self-service")
+    System_Ext(idp, "Identity Provider", "OIDC / SAML authentication")
+    System_Ext(payments, "Payment Gateway", "Card and wallet payments")
+    System_Ext(crm, "CRM", "Customer records and cases")
+    Rel(customer, portal, "Uses", "HTTPS")
+    Rel(support, portal, "Assists customers", "HTTPS")
+    Rel(portal, idp, "Authenticates via", "OIDC")
+    Rel(portal, payments, "Processes payments", "REST/HTTPS")
+    Rel(portal, crm, "Syncs customer data", "REST/HTTPS")

@@ -1,0 +1,14 @@
+%% title: C4 Dynamic View
+%% description: Dynamic C4 diagram template showing a numbered checkout request across user, SPA, API, database, and event bus.
+C4Dynamic
+    title Dynamic Diagram - Checkout Request
+    Person(user, "Customer")
+    Container(spa, "Web SPA", "React")
+    Container(api, "Portal API", "Go")
+    ContainerDb(db, "Database", "PostgreSQL")
+    ContainerQueue(bus, "Event Bus", "Kafka")
+    Rel(user, spa, "1. Clicks checkout")
+    Rel(spa, api, "2. POST /checkout", "HTTPS")
+    Rel(api, db, "3. Writes order", "SQL/TLS")
+    Rel(api, bus, "4. Publishes OrderPlaced", "Kafka/TLS")
+    Rel(api, spa, "5. Returns order status", "JSON")

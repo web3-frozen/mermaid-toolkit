@@ -1,0 +1,81 @@
+# Mermaid Toolkit
+
+Self-hosted Mermaid tooling for solutions architecture:
+
+- **Mermaid Live Editor** with self-hosted Kroki renderer links (no `mermaid.ink` / `kroki.io` dependency)
+- **Kroki** gateway + Mermaid companion deployment (see `homelab-apps/workloads/kroki`)
+- **Diagram-as-code templates and examples** validated and rendered by Mermaid CLI in CI
+- **Static rendered gallery** published as a container image (`mermaid-diagrams`)
+
+## Published services
+
+| Service | URL |
+|---------|-----|
+| Mermaid Live Editor | https://mermaid.dummysui.monster |
+| Kroki renderer gateway | https://kroki.dummysui.monster |
+| Rendered template gallery | https://diagrams.dummysui.monster |
+
+All public hostnames are restricted to the operator IP allowlist at the Traefik ingress layer.
+
+## Repository layout
+
+```
+diagrams/
+  examples/    Complete worked examples (AWS Enterprise Landing Zone, etc.)
+  templates/   Reusable C4, architecture-beta, flowchart, sequence, ERD,
+               state, timeline, gantt, and mindmap templates
+scripts/
+  render.mjs   Runs mmdc, renders SVG/PNG, copies sources, and builds dist/index.html
+Dockerfile.gallery / nginx-gallery.conf
+.github/workflows/
+  diagrams.yaml          PR validation, render, gallery image push on main
+  live-editor-image.yaml Builds the self-hosted Live Editor image from upstream
+```
+
+## Local usage
+
+Requirements: Node.js 26+ and a Chromium/Chrome binary.
+
+```bash
+npm ci
+export PUPPETEER_EXECUTABLE_PATH="$(command -v chromium || command -v google-chrome)"
+npm run validate   # parse/render check only
+npm run render     # build dist/ (SVG, PNG examples, sources, gallery)
+npm run clean
+```
+
+The generated `dist/` directory contains:
+
+- `svg/<id>.svg` for every diagram
+- `png/<id>.png` for examples (2x scale)
+- `source/<id>.mmd` raw Mermaid sources
+- `catalog.json` machine-readable diagram list
+- `index.html` searchable gallery
+
+Add `%% title:`, `%% description:`, and optional `%% category:` comments at the top
+of any `.mmd` file to control its gallery metadata.
+
+## Self-hosted Live Editor image
+
+`live-editor-image.yaml` checks out the pinned upstream `mermaid-js/mermaid-live-editor`
+commit and builds `ghcr.io/web3-frozen/mermaid-live-editor` with:
+
+- `MERMAID_KROKI_RENDERER_URL=https://kroki.dummysui.monster`
+- `MERMAID_RENDERER_URL` empty (disables external `mermaid.ink` PNG/SVG links)
+- `MERMAID_IS_ENABLED_MERMAID_CHART_LINKS=false`
+- `MERMAID_HIDE_PRIVACY_POLICY=true`
+
+Kroki usage is available from the editor's Actions panel and produces links such as
+`https://kroki.dummysui.monster/mermaid/svg/<encoded-diagram>`.
+
+## Worked example
+
+See `diagrams/examples/aws-landing-zone-enterprise.mmd` for an AWS multi-account
+Enterprise Landing Zone reference architecture covering Control Tower,
+Organizations/SCPs, IAM Identity Center, Security/Log Archive OUs, centralized
+network inspection, shared services, isolated workloads, and guardrails.
+
+## Credits
+
+- Upstream Live Editor: [mermaid-js/mermaid-live-editor](https://github.com/mermaid-js/mermaid-live-editor) (MIT)
+- Renderer: [yuzutech/kroki](https://github.com/yuzutech/kroki) and `kroki-mermaid`

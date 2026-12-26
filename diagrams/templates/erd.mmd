@@ -1,0 +1,40 @@
+%% title: Entity Relationship Diagram
+%% description: ERD template for customers, orders, order items, payments, and products.
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    ORDER ||--o{ PAYMENT : "paid by"
+    PRODUCT ||--o{ ORDER_ITEM : "referenced in"
+    CUSTOMER {
+        uuid id PK
+        string email UK
+        string name
+        timestamptz created_at
+    }
+    ORDER {
+        uuid id PK
+        uuid customer_id FK
+        string status
+        numeric total_amount
+        timestamptz created_at
+    }
+    ORDER_ITEM {
+        uuid id PK
+        uuid order_id FK
+        uuid product_id FK
+        int quantity
+        numeric unit_price
+    }
+    PAYMENT {
+        uuid id PK
+        uuid order_id FK
+        string provider
+        string status
+        numeric amount
+    }
+    PRODUCT {
+        uuid id PK
+        string sku UK
+        string name
+        numeric price
+    }
