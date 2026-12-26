@@ -10,6 +10,7 @@
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
   },
   "devDependencies": {
-    "@mermaid-js/mermaid-cli": "12.2.0"
+    "@mermaid-js/mermaid-cli": "12.2.0",
+    "marked": "18.4.4"
   }
 }

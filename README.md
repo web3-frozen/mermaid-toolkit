@@ -5,7 +5,7 @@ Self-hosted Mermaid tooling for solutions architecture:
 - **Mermaid Live Editor** with self-hosted Kroki renderer links (no `mermaid.ink` / `kroki.io` dependency)
 - **Kroki** gateway + Mermaid companion deployment (see `homelab-apps/workloads/kroki`)
 - **Diagram-as-code templates and examples** validated and rendered by Mermaid CLI in CI
-- **Static rendered gallery** published as a container image (`mermaid-diagrams`)
+- **Static rendered gallery + per-diagram architecture explanation pages** published as a container image (`mermaid-diagrams`)
 
 ## Published services
 
@@ -24,8 +24,10 @@ diagrams/
   examples/    Complete worked examples (AWS Enterprise Landing Zone, etc.)
   templates/   Reusable C4, architecture-beta, flowchart, sequence, ERD,
                state, timeline, gantt, and mindmap templates
+               Every .mmd requires a sibling .md architecture explanation
 scripts/
-  render.mjs   Runs mmdc, renders SVG/PNG, copies sources, and builds dist/index.html
+  render.mjs   Runs mmdc, renders SVG/PNG, copies sources, and builds
+               dist/index.html, dist/diagram/<id>.html one-pagers, and catalog.json
 Dockerfile.gallery / nginx-gallery.conf
 .github/workflows/
   diagrams.yaml          PR validation, render, gallery image push on main
@@ -51,9 +53,13 @@ The generated `dist/` directory contains:
 - `source/<id>.mmd` raw Mermaid sources
 - `catalog.json` machine-readable diagram list
 - `index.html` searchable gallery
+- `diagram/<id>.html` one-pager with the rendered diagram and its architecture explanation
+  (includes a Print / Save PDF view)
 
 Add `%% title:`, `%% description:`, and optional `%% category:` comments at the top
-of any `.mmd` file to control its gallery metadata.
+of any `.mmd` file to control its gallery metadata. Add a sibling `.md` file with
+the same basename for its architecture explanation; CI fails if any diagram is
+missing one.
 
 ## Self-hosted Live Editor image
 

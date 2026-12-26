@@ -19,52 +19,52 @@ flowchart TB
 
     subgraph Org["Governance & Identity - Management Account"]
         direction LR
-        IdP["Enterprise IdP<br/>Entra ID / Okta"]:::identity
-        SSO["IAM Identity Center<br/>SSO + SCIM + Permission Sets"]:::identity
-        CT["AWS Control Tower<br/>Landing Zone + Account Factory"]:::govern
-        ORGS["AWS Organizations<br/>OUs + SCPs + RCPs + Tag Policies"]:::govern
-        AFT["Account Factory for Terraform<br/>or Service Catalog"]:::govern
-        IAC["Central IaC<br/>CloudFormation StackSets / Terraform"]:::govern
+        IdP["② Enterprise IdP<br/>Entra ID / Okta"]:::identity
+        SSO["② IAM Identity Center<br/>SSO + SCIM + Permission Sets"]:::identity
+        CT["① AWS Control Tower<br/>Landing Zone + Account Factory"]:::govern
+        ORGS["① AWS Organizations<br/>OUs + SCPs + RCPs + Tag Policies"]:::govern
+        AFT["① Account Factory for Terraform<br/>or Service Catalog"]:::govern
+        IAC["① Central IaC<br/>CloudFormation StackSets / Terraform"]:::govern
     end
 
-    subgraph Controls["Guardrails Enforced Across All OUs"]
+    subgraph Controls["⑧ Guardrails Enforced Across All OUs"]
         direction LR
-        Preventive["Preventive<br/>SCPs · RCPs · region lock<br/>block public S3 · IMDSv1 deny"]:::guardrail
-        Detective["Detective<br/>AWS Config Rules · Security Hub<br/>GuardDuty · Access Analyzer"]:::guardrail
-        DataPerimeter["Data Perimeter<br/>KMS · S3 Block Public Access<br/>PrivateLink + VPC endpoints"]:::guardrail
-        FinOps["FinOps & Tagging<br/>Cost allocation · showback"]:::guardrail
-        Resilience["Resilience & DR<br/>Multi-AZ · AWS Backup<br/>cross-region runbooks"]:::guardrail
+        Preventive["⑧ Preventive<br/>SCPs · RCPs · region lock<br/>block public S3 · IMDSv1 deny"]:::guardrail
+        Detective["⑧ Detective<br/>AWS Config Rules · Security Hub<br/>GuardDuty · Access Analyzer"]:::guardrail
+        DataPerimeter["⑧ Data Perimeter<br/>KMS · S3 Block Public Access<br/>PrivateLink + VPC endpoints"]:::guardrail
+        FinOps["⑧ FinOps & Tagging<br/>Cost allocation · showback"]:::guardrail
+        Resilience["⑧ Resilience & DR<br/>Multi-AZ · AWS Backup<br/>cross-region runbooks"]:::guardrail
     end
 
-    subgraph Security["Security OU - Log Archive & Audit Accounts"]
+    subgraph Security["③④ Security OU - Log Archive & Audit Accounts"]
         direction LR
-        LogArchive["Log Archive Account<br/>Org CloudTrail · S3 Object Lock"]:::security
-        Audit["Audit Account<br/>GuardDuty · Security Hub · Config<br/>Macie · Inspector delegated admin"]:::security
-        KMS["KMS Multi-Region Keys<br/>Org-wide encryption"]:::security
-        Backup["AWS Backup Vault<br/>Cross-account + cross-region copies"]:::security
-        SIEM["Security Lake + SIEM / SOAR<br/>Central alerting & response"]:::security
+        LogArchive["③ Log Archive Account<br/>Org CloudTrail · S3 Object Lock"]:::security
+        Audit["③ Audit Account<br/>GuardDuty · Security Hub · Config<br/>Macie · Inspector delegated admin"]:::security
+        KMS["④ KMS Multi-Region Keys<br/>Org-wide encryption"]:::security
+        Backup["④ AWS Backup Vault<br/>Cross-account + cross-region copies"]:::security
+        SIEM["③ Security Lake + SIEM / SOAR<br/>Central alerting & response"]:::security
     end
 
-    subgraph Network["Infrastructure OU - Network Hub & Shared Services"]
+    subgraph Network["⑤⑥ Infrastructure OU - Network Hub & Shared Services"]
         direction LR
-        TGW["AWS Transit Gateway<br/>Hub-and-spoke routing"]:::network
-        NFW["AWS Network Firewall<br/>Inspection VPC"]:::network
-        R53["Route 53 Resolver<br/>Private DNS + DNS Firewall"]:::network
-        DX["Direct Connect / VPN<br/>On-premises path"]:::network
-        AD["Managed AD / DNS / NTP"]:::shared
-        Registry["Artifact Registry<br/>ECR + CodeArtifact"]:::shared
-        CICD["Central CI/CD<br/>GitHub Actions OIDC / CodePipeline"]:::shared
+        TGW["⑤ AWS Transit Gateway<br/>Hub-and-spoke routing"]:::network
+        NFW["⑤ AWS Network Firewall<br/>Inspection VPC"]:::network
+        R53["⑤ Route 53 Resolver<br/>Private DNS + DNS Firewall"]:::network
+        DX["⑤ Direct Connect / VPN<br/>On-premises path"]:::network
+        AD["⑥ Managed AD / DNS / NTP"]:::shared
+        Registry["⑥ Artifact Registry<br/>ECR + CodeArtifact"]:::shared
+        CICD["⑥ Central CI/CD<br/>GitHub Actions OIDC / CodePipeline"]:::shared
     end
 
-    subgraph Workloads["Workloads OU - Account per Workload & Environment"]
+    subgraph Workloads["⑦ Workloads OU - Account per Workload & Environment"]
         direction LR
         subgraph Prod["Prod OU"]
-            ProdVPC["Production VPCs<br/>Multi-AZ private subnets + endpoints"]:::workload
-            ProdApp["EKS / ECS / RDS / Lambda<br/>Blue-green + autoscaling"]:::workload
+            ProdVPC["⑦ Production VPCs<br/>Multi-AZ private subnets + endpoints"]:::workload
+            ProdApp["⑦ EKS / ECS / RDS / Lambda<br/>Blue-green + autoscaling"]:::workload
         end
         subgraph NonProd["Non-Prod OU"]
-            NonProdVPC["Dev / Test VPCs<br/>Private subnets + endpoints"]:::workload
-            NonProdApp["EKS / ECS / Lambda<br/>Sandbox + Staging"]:::workload
+            NonProdVPC["⑦ Dev / Test VPCs<br/>Private subnets + endpoints"]:::workload
+            NonProdApp["⑦ EKS / ECS / Lambda<br/>Sandbox + Staging"]:::workload
         end
     end
 
